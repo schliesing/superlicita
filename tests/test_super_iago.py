@@ -11,6 +11,7 @@ def test_super_iago_is_gate_for_both_actor_modes():
     assert profile.primary_channel == "WhatsApp via wa-gateway"
     assert profile.browser_order == [
         "agent-browser",
+        "agent-reach",
         "playwright",
         "playwright-cloakbrowser",
     ]
@@ -26,6 +27,12 @@ def test_capabilities_are_truthful_about_integration_state():
         "word_para_pdf",
     ]
     assert capabilities["navegar_portais"].status == "quarantine"
+    assert capabilities["navegar_portais"].operations == [
+        "agent_browser",
+        "agent_reach",
+        "playwright",
+        "playwright_cloakbrowser",
+    ]
 
 
 def test_whatsapp_request_routes_only_ready_capability():

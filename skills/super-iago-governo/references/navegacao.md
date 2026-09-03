@@ -3,8 +3,9 @@
 ## Ordem obrigatória
 
 1. Agent Browser.
-2. Playwright com Chrome.
-3. Playwright com o executável do CloakBrowser.
+2. Agent Reach.
+3. Playwright com Chrome.
+4. Playwright com o executável do CloakBrowser.
 
 Desça um nível somente após falha registrada do nível anterior. CloakBrowser é
 fallback para incompatibilidade ou bloqueio técnico, não mecanismo para contornar
@@ -29,6 +30,21 @@ agent-browser --session super-iago-pncp open https://www.gov.br/pncp/pt-br
 agent-browser --session super-iago-pncp snapshot -i -c
 agent-browser --session super-iago-pncp close
 ```
+
+## Agent Reach
+
+Fallback de leitura e pesquisa, não de interação. Use o backend ativo indicado por
+`agent-reach doctor --json`.
+
+- página pública: Jina Reader;
+- busca ampla: Exa, somente quando o doctor indicar backend ativo;
+- GitHub: usar API ou conector autenticado disponível antes do Agent Reach;
+- registrar URL final e backend usado;
+- não usar para login, clique, formulário, upload ou sessão autenticada.
+
+Se o trabalho exigir interação, registre Agent Reach como não aplicável e passe ao
+Playwright. Na verificação de 03/09/2026, Jina Reader estava ativo e Exa estava
+desativado.
 
 ## Playwright
 

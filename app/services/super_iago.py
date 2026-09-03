@@ -79,12 +79,17 @@ def capability_catalog() -> list[SuperIagoCapability]:
         SuperIagoCapability(
             id="navegar_portais",
             name="Navegar portais governamentais",
-            provider="agent-browser",
+            provider="browser-stack",
             actor_modes=["empresa", "orgao_publico"],
             status="quarantine",
             human_approval_required=True,
             description="Navega portais sem API suficiente com fallbacks controlados.",
-            operations=["agent_browser", "playwright", "playwright_cloakbrowser"],
+            operations=[
+                "agent_browser",
+                "agent_reach",
+                "playwright",
+                "playwright_cloakbrowser",
+            ],
         ),
     ]
 
@@ -96,7 +101,12 @@ def super_iago_profile() -> SuperIagoProfile:
         primary_channel="WhatsApp via wa-gateway",
         web_channel="Painel Superlicita",
         actor_modes=["empresa", "orgao_publico"],
-        browser_order=["agent-browser", "playwright", "playwright-cloakbrowser"],
+        browser_order=[
+            "agent-browser",
+            "agent-reach",
+            "playwright",
+            "playwright-cloakbrowser",
+        ],
         capabilities=capability_catalog(),
     )
 

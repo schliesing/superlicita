@@ -120,8 +120,9 @@ Casos prioritários:
 - Planalto;
 - portais estaduais e municipais sem API documentada.
 
-Ordem: Agent Browser, Playwright e Playwright com CloakBrowser. CAPTCHA, MFA,
-assinatura, envio, homologação e protocolo exigem intervenção ou aprovação humana.
+Ordem: Agent Browser, Agent Reach para leitura sem interação, Playwright e
+Playwright com CloakBrowser. CAPTCHA, MFA, assinatura, envio, homologação e protocolo
+exigem intervenção ou aprovação humana.
 
 ## Decisão de produto
 

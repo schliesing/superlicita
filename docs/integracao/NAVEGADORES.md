@@ -6,8 +6,9 @@ Verificação: 2026-09-03
 
 1. API oficial.
 2. Agent Browser.
-3. Playwright com Chrome.
-4. Playwright com CloakBrowser.
+3. Agent Reach.
+4. Playwright com Chrome.
+5. Playwright com CloakBrowser.
 
 O fallback só acontece após falha registrada. CAPTCHA, MFA, assinatura, protocolo,
 envio, homologação e publicação não justificam contorno automático.
@@ -25,6 +26,16 @@ envio, homologação e publicação não justificam contorno automático.
 
 A versão global antiga foi preservada. A promoção depende de estabilidade nos portais
 alvo, isolamento, fechamento, memória, latência e ganho operacional sobre Playwright.
+
+## Agent Reach
+
+Fallback intermediário para leitura e pesquisa sem interação. O diagnóstico de
+03/09/2026 confirmou Jina Reader ativo e Exa desativado. Portanto:
+
+- tenta extrair a página pública pelo Jina Reader;
+- não substitui navegador em login, clique, formulário, upload ou sessão;
+- se interação for necessária, segue para Playwright;
+- usa API ou conector GitHub autenticado antes do Agent Reach.
 
 ## Playwright
 

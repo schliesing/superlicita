@@ -50,8 +50,9 @@ Superlicita Core
 
 1. API oficial.
 2. Agent Browser.
-3. Playwright com Chrome.
-4. Playwright com CloakBrowser.
+3. Agent Reach para leitura ou pesquisa sem interação.
+4. Playwright com Chrome.
+5. Playwright com CloakBrowser.
 
 Todo navegador recebe allowlist de domínio, sessão isolada, política de ação e
 fechamento obrigatório.
