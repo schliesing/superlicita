@@ -1,0 +1,2 @@
+"""LicitaCore application package."""
+

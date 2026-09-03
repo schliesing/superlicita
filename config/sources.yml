@@ -1,0 +1,156 @@
+version: 1
+verified_on: "2026-09-03"
+sources:
+  - id: pncp-public-api
+    name: Portal Nacional de Contratações Públicas - consultas
+    authority: Ministério da Gestão e da Inovação em Serviços Públicos
+    domain: https://pncp.gov.br
+    access: REST/Swagger e arquivos públicos
+    auth: sem autenticação para consultas públicas
+    scope: [pca, editais, contratações, atas, contratos, documentos]
+    status: ativo
+    priority: 1
+    notes: API de consulta separada da API de integração/publicação.
+
+  - id: compras-dados-abertos
+    name: Compras.gov.br - Dados Abertos
+    authority: Ministério da Gestão e da Inovação em Serviços Públicos
+    domain: https://dadosabertos.compras.gov.br
+    access: REST/Swagger e repositório CSV
+    auth: sem autenticação para dados abertos
+    scope: [siasg, compras, fornecedores, catmat, catser, preços]
+    status: ativo
+    priority: 1
+
+  - id: transparencia-api
+    name: Portal da Transparência - API de Dados
+    authority: Controladoria-Geral da União
+    domain: https://api.portaldatransparencia.gov.br
+    access: REST/Swagger e downloads CSV
+    auth: token gratuito mediante cadastro de e-mail
+    scope: [contratos, licitações, ceis, cnep, cepim, acordos_leniência, despesas]
+    status: ativo_com_credencial
+    priority: 1
+
+  - id: rfb-cnpj-bulk
+    name: Receita Federal - Dados Abertos do CNPJ
+    authority: Receita Federal do Brasil
+    domain: https://www.gov.br/receitafederal/dados
+    access: arquivos em lote
+    auth: sem autenticação
+    scope: [estabelecimentos, empresas, sócios, simples, cnae, municípios]
+    status: ativo
+    priority: 1
+    notes: Melhor fonte gratuita para base local; atualização não é em tempo real.
+
+  - id: serpro-cnpj
+    name: SERPRO - Consulta CNPJ
+    authority: SERPRO / Receita Federal do Brasil
+    domain: https://www.loja.serpro.gov.br/consulta-cnpj/product/consultacnpj
+    access: REST
+    auth: OAuth2 contratual pago
+    scope: [cnpj_tempo_real, quadro_societário, situação_cadastral]
+    status: opcional_pago
+    priority: 3
+
+  - id: agu-modelos-14133
+    name: AGU - Modelos da Lei 14.133/2021
+    authority: Advocacia-Geral da União
+    domain: https://www.gov.br/agu/pt-br/composicao/cgu/cgu/modelos/licitacoesecontratos/14133
+    access: portal e documentos versionados
+    auth: sem autenticação
+    scope: [checklists, etp, termo_referencia, edital, contrato, ata, contratação_direta]
+    status: ativo
+    priority: 1
+
+  - id: compras-legislacao
+    name: Portal de Compras - Legislação e regulamentação
+    authority: Ministério da Gestão e da Inovação em Serviços Públicos
+    domain: https://www.gov.br/compras/pt-br/acesso-a-informacao/legislacao
+    access: portal e documentos
+    auth: sem autenticação
+    scope: [leis, decretos, instruções_normativas, portarias, orientações]
+    status: ativo
+    priority: 1
+
+  - id: tcu-jurisprudencia
+    name: TCU - Jurisprudência e dados abertos
+    authority: Tribunal de Contas da União
+    domain: https://sites.tcu.gov.br/dados-abertos/
+    access: pesquisa web, dados abertos e documentos
+    auth: sem autenticação
+    scope: [acórdãos, súmulas, consultas, boletins, informativos, normativos]
+    status: ativo
+    priority: 1
+
+  - id: tcu-manual
+    name: TCU - Manual de Licitações e Contratos
+    authority: Tribunal de Contas da União
+    domain: https://licitacoesecontratos.tcu.gov.br/manual/
+    access: portal temático e PDF
+    auth: sem autenticação
+    scope: [orientações, jurisprudência, planejamento, seleção, gestão_contratual]
+    status: ativo
+    priority: 1
+
+  - id: lexml
+    name: LexML Brasil
+    authority: Rede de Informação Legislativa e Jurídica
+    domain: https://www.lexml.gov.br
+    access: pesquisa, metadados jurídicos e JSON-LD onde disponível
+    auth: sem autenticação
+    scope: [legislação, jurisprudência, proposições, doutrina, urn_lexml]
+    status: ativo
+    priority: 2
+
+  - id: planalto-legislacao
+    name: Portal da Legislação - Presidência da República
+    authority: Presidência da República
+    domain: https://www4.planalto.gov.br/legislacao
+    access: portal web
+    auth: sem autenticação
+    scope: [constituição, leis, decretos, medidas_provisórias, vetos]
+    status: ativo_sem_api_estável
+    priority: 1
+
+  - id: dados-gov-br
+    name: Portal Brasileiro de Dados Abertos
+    authority: Governo Federal
+    domain: https://dados.gov.br/swagger-ui/index.html
+    access: REST/Swagger e catálogo
+    auth: consulta pública; algumas funções exigem gov.br
+    scope: [catálogo_de_datasets, organizações, recursos, temas]
+    status: ativo
+    priority: 2
+
+  - id: caixa-sinapi
+    name: CAIXA - Referências SINAPI
+    authority: Caixa Econômica Federal
+    domain: https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx
+    access: relatórios XLS/PDF e cadernos técnicos
+    auth: sem autenticação
+    scope: [insumos, composições, custos, encargos, metodologia]
+    status: ativo
+    priority: 1
+
+  - id: ibge-sinapi
+    name: IBGE - SINAPI e índices
+    authority: Instituto Brasileiro de Geografia e Estatística
+    domain: https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9270-sistema-nacional-de-pesquisa-de-custos-e-indices-da-construcao-civil.html
+    access: portal, SIDRA e séries
+    auth: sem autenticação
+    scope: [índices_sinapi, custos_médios, séries_temporais]
+    status: ativo
+    priority: 2
+
+  - id: sicaf
+    name: SICAF Digital
+    authority: Governo Federal
+    domain: https://www3.comprasnet.gov.br/sicaf-web/index.jsf
+    access: portal autenticado
+    auth: gov.br e perfis do sistema
+    scope: [cadastro_fornecedor, habilitação, ocorrências]
+    status: restrito_sem_api_pública_confirmada
+    priority: 3
+    notes: Não automatizar por scraping sem autorização e validação jurídica.
+

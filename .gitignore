@@ -1,0 +1,17 @@
+.env
+.env.local
+.venv/
+.runtime/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.zip
+__MACOSX/
+node_modules/
+.next/
+dist/
+output/
+tmp/
+playwright-report/
+test-results/

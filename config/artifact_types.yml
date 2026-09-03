@@ -1,0 +1,59 @@
+version: 1
+artifact_types:
+  public_body:
+    - id: dfd
+      name: Documento de Formalização da Demanda
+      minimum_inputs: [necessidade, unidade_requisitante, resultados_esperados]
+    - id: etp
+      name: Estudo Técnico Preliminar
+      minimum_inputs: [necessidade, requisitos, alternativas, estimativa_quantidades, estimativa_valor]
+    - id: risk_map
+      name: Mapa de Riscos
+      minimum_inputs: [objeto, etapas, riscos, responsáveis]
+    - id: terms_of_reference
+      name: Termo de Referência ou Projeto Básico
+      minimum_inputs: [objeto, fundamento, requisitos, execução, gestão, medição, seleção, estimativa]
+    - id: price_research
+      name: Pesquisa e justificativa de preços
+      minimum_inputs: [objeto, parâmetros, fontes, memória_cálculo, método_estatístico]
+    - id: tender_notice
+      name: Edital e anexos
+      minimum_inputs: [modalidade, critério, objeto, condições, prazos, habilitação, minuta_contrato]
+    - id: direct_award
+      name: Instrução de dispensa ou inexigibilidade
+      minimum_inputs: [hipótese_legal, razão_escolha, justificativa_preço, habilitação]
+    - id: contract
+      name: Contrato administrativo
+      minimum_inputs: [partes, objeto, regime, valor, vigência, obrigações, sanções, gestão]
+    - id: bid_challenge_response
+      name: Resposta a pedido de esclarecimento ou impugnação
+      minimum_inputs: [edital, petição, fatos, competência, prazo]
+    - id: sanction_decision
+      name: Instrução de processo sancionador
+      minimum_inputs: [conduta, provas, notificação, defesa, tipificação, dosimetria]
+  company:
+    - id: edital_analysis
+      name: Análise de edital e matriz de riscos
+      minimum_inputs: [edital, anexos, perfil_empresa]
+    - id: commercial_proposal
+      name: Proposta comercial
+      minimum_inputs: [edital, itens, preços, validade, condições]
+    - id: qualification_checklist
+      name: Checklist de habilitação
+      minimum_inputs: [edital, documentos_empresa]
+    - id: clarification_request
+      name: Pedido de esclarecimento
+      minimum_inputs: [edital, cláusula, dúvida_objetiva]
+    - id: bid_challenge
+      name: Impugnação ao edital
+      minimum_inputs: [edital, cláusula_impugnada, fatos, fundamento, pedido]
+    - id: administrative_appeal
+      name: Recurso administrativo ou contrarrazões
+      minimum_inputs: [decisão, fatos, provas, fundamento, intenção_recursal]
+    - id: diligence_response
+      name: Resposta a diligência
+      minimum_inputs: [solicitação, documentos, esclarecimentos]
+    - id: economic_rebalance
+      name: Pedido de reequilíbrio, reajuste ou repactuação
+      minimum_inputs: [contrato, evento, planilha, nexo_causal, índice_ou_custos]
+

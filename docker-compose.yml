@@ -1,0 +1,130 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: licita
+      POSTGRES_USER: licita
+      POSTGRES_PASSWORD: licita
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U licita -d licita"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-licita}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-change-this-minio-secret}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        mc alias set local http://minio:9000 "$${S3_ACCESS_KEY}" "$${S3_SECRET_KEY}" &&
+        mc mb --ignore-existing local/licitacore &&
+        mc anonymous set none local/licitacore
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-licita}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-change-this-minio-secret}
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - codex_auth:/var/lib/codex
+      - ./config:/app/config:ro
+      - ./runtime:/app/runtime
+      - ./output:/app/output
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["celery", "-A", "app.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    env_file: .env
+    volumes:
+      - codex_auth:/var/lib/codex
+      - embedding_cache:/root/.cache
+      - ./config:/app/config:ro
+      - ./runtime:/app/runtime
+      - ./output:/app/output
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: ["celery", "-A", "app.worker:celery_app", "beat", "--loglevel=INFO"]
+    env_file: .env
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      LICITACORE_API_URL: http://api:8000
+      LICITACORE_INTERNAL_TOKEN: ${APP_SECRET}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  embedding_cache:
+  codex_auth:
