@@ -1,3 +1,5 @@
+name: superlicita
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -5,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: licita
       POSTGRES_USER: licita
-      POSTGRES_PASSWORD: licita
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obrigatorio}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
@@ -32,12 +34,12 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-licita}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-change-this-minio-secret}
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY obrigatorio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY obrigatorio}
     volumes:
       - minio_data:/data
     ports:
-      - "127.0.0.1:9001:9001"
+      - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_MINIO_PORT:-19001}:9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 5s
@@ -56,20 +58,23 @@ services:
         mc mb --ignore-existing local/licitacore &&
         mc anonymous set none local/licitacore
     environment:
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-licita}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-change-this-minio-secret}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY obrigatorio}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY obrigatorio}
 
   api:
     build: .
     restart: unless-stopped
     env_file: .env
+    environment:
+      APP_SECRET: ${APP_SECRET:?APP_SECRET obrigatorio}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obrigatorio}
     volumes:
       - codex_auth:/var/lib/codex
       - ./config:/app/config:ro
       - ./runtime:/app/runtime
       - ./output:/app/output
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_API_PORT:-18110}:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -83,6 +88,9 @@ services:
     restart: unless-stopped
     command: ["celery", "-A", "app.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
     env_file: .env
+    environment:
+      APP_SECRET: ${APP_SECRET:?APP_SECRET obrigatorio}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obrigatorio}
     volumes:
       - codex_auth:/var/lib/codex
       - embedding_cache:/root/.cache
@@ -102,6 +110,9 @@ services:
     restart: unless-stopped
     command: ["celery", "-A", "app.worker:celery_app", "beat", "--loglevel=INFO"]
     env_file: .env
+    environment:
+      APP_SECRET: ${APP_SECRET:?APP_SECRET obrigatorio}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obrigatorio}
     volumes:
       - ./config:/app/config:ro
     depends_on:
@@ -114,11 +125,10 @@ services:
     build: ./web
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
       LICITACORE_API_URL: http://api:8000
-      LICITACORE_INTERNAL_TOKEN: ${APP_SECRET}
+      LICITACORE_INTERNAL_TOKEN: ${APP_SECRET:?APP_SECRET obrigatorio}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_WEB_PORT:-13115}:3000"
     depends_on:
       - api
 

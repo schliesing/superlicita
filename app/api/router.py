@@ -29,6 +29,9 @@ from app.schemas import (
     SearchHit,
     SearchRequest,
     SourceItem,
+    SuperIagoProfile,
+    SuperIagoRouteDecision,
+    SuperIagoRouteRequest,
 )
 from app.security import require_internal_token
 from app.services.artifacts import generate_artifact
@@ -38,6 +41,7 @@ from app.services.pncp_schedule import next_daily_run
 from app.services.pncp_search import curated_pncp_search
 from app.services.rag import hybrid_search
 from app.services.source_registry import load_sources
+from app.services.super_iago import route_super_iago_request, super_iago_profile
 from app.storage import get_storage
 from app.worker import ingest_document_task
 
@@ -52,6 +56,19 @@ def health() -> dict:
 @router.get("/sources", response_model=list[SourceItem])
 def sources() -> list[SourceItem]:
     return sorted(load_sources(), key=lambda item: (item.priority, item.name))
+
+
+@router.get("/super-iago/profile", response_model=SuperIagoProfile)
+def get_super_iago_profile() -> SuperIagoProfile:
+    return super_iago_profile()
+
+
+@router.post("/super-iago/route", response_model=SuperIagoRouteDecision)
+def route_super_iago(request: SuperIagoRouteRequest) -> SuperIagoRouteDecision:
+    try:
+        return route_super_iago_request(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/opportunities/pncp", response_model=list[PNCPNotice])

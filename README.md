@@ -1,6 +1,9 @@
-# LicitaCore
+# Superlicita
 
-Plataforma privada para pesquisa, memória semântica, inteligência de fornecedores, acompanhamento de oportunidades e elaboração auditável de documentos de licitações brasileiras.
+Plataforma privada para pesquisa, memória semântica, inteligência de fornecedores,
+acompanhamento de oportunidades e elaboração auditável de documentos de licitações
+brasileiras. O núcleo técnico permanece LicitaCore e o gate conversacional é o
+Super-Iago.
 
 ## O que já existe neste pacote
 
@@ -20,6 +23,8 @@ Plataforma privada para pesquisa, memória semântica, inteligência de forneced
 - Catálogo inicial de 15 fontes governamentais e oficiais.
 - Matriz inicial de documentos da Administração e de empresas.
 - Interface Next.js responsiva e documentação interativa da API.
+- Perfil e rota de decisão do Super-Iago para `empresa` e `orgao_publico`.
+- WhatsApp como canal principal via `wa-gateway`, com painel web como segundo canal.
 
 ## Arquitetura
 
@@ -45,10 +50,13 @@ O Codex não é usado como banco de conhecimento. Ele recebe somente os fatos e 
 2. Execute `docker compose build`.
 3. Faça o login privado do Codex com `make codex-login` e conclua o código de dispositivo no navegador.
 4. Confirme com `make codex-status`.
-5. Inicie com `docker compose up -d`.
-6. Mantenha as portas 3000, 8000 e 9001 vinculadas a `127.0.0.1`; publique somente por proxy HTTPS com autenticação.
+5. Inicie com `docker compose up -d` somente depois dos gates de autenticação e
+   isolamento por tenant.
+6. Os padrões reservados são `13115` para web, `18110` para API e `19001` para o
+   console MinIO, todos vinculados a `127.0.0.1`.
 
-O ambiente usado para preparar este pacote não dispõe de Docker. A sintaxe Python e os arquivos YAML foram validados, mas a primeira construção integral das imagens deve ser observada no VPS com `docker compose build`.
+O Compose foi validado no VPS sem iniciar serviços. O frontend teve build de produção
+validado. O build integral das imagens ainda deve ocorrer como canário controlado.
 
 Não copie nem versione o arquivo `auth.json`. O volume `codex_auth` deve permanecer privado, com backup criptografado e apenas um fluxo serial de renovação.
 
@@ -57,13 +65,13 @@ Não copie nem versione o arquivo `auth.json`. O volume `codex_auth` deve perman
 Saúde:
 
 ```bash
-curl -H "X-Internal-Token: $APP_SECRET" http://127.0.0.1:8000/api/v1/health
+curl -H "X-Internal-Token: $APP_SECRET" http://127.0.0.1:18110/api/v1/health
 ```
 
 Fontes registradas:
 
 ```bash
-curl -H "X-Internal-Token: $APP_SECRET" http://127.0.0.1:8000/api/v1/sources
+curl -H "X-Internal-Token: $APP_SECRET" http://127.0.0.1:18110/api/v1/sources
 ```
 
 Consulta PNCP:
@@ -74,7 +82,7 @@ curl -G -H "X-Internal-Token: $APP_SECRET" \
   --data-urlencode "end=2026-09-03" \
   --data-urlencode "modality_code=6" \
   --data-urlencode "uf=RJ" \
-  http://127.0.0.1:8000/api/v1/opportunities/pncp
+  http://127.0.0.1:18110/api/v1/opportunities/pncp
 ```
 
 Busca curada simultânea (cada grupo pode representar uma necessidade diferente):
@@ -95,10 +103,15 @@ curl -H "X-Internal-Token: $APP_SECRET" \
     "page_size":200,
     "limit":50
   }' \
-  http://127.0.0.1:8000/api/v1/opportunities/pncp/search
+  http://127.0.0.1:18110/api/v1/opportunities/pncp/search
 ```
 
-A interface em `http://127.0.0.1:3000/#busca-pncp` executa até 10 buscas em uma chamada. Cada linha do campo representa uma busca; termos separados por vírgula funcionam como sinônimos. O período filtra a **data de publicação no PNCP**. A situação “recebendo propostas”, “aguardando abertura” ou “encerrada” é calculada pelas datas de abertura e encerramento informadas pelo portal, enquanto a situação oficial também é preservada na resposta.
+A interface interna em `http://127.0.0.1:13115/#busca-pncp` executa até 10 buscas em
+uma chamada. Esse endereço serve somente para canário local, não como entrega pública.
+Cada linha representa uma busca; termos separados por vírgula funcionam como
+sinônimos. O período filtra a **data de publicação no PNCP**. A situação “recebendo
+propostas”, “aguardando abertura” ou “encerrada” é calculada pelas datas informadas
+pelo portal, enquanto a situação oficial também é preservada.
 
 ### Monitoramento diário
 
@@ -111,7 +124,7 @@ Envio de documento:
 ```bash
 curl -H "X-Internal-Token: $APP_SECRET" \
   -F "file=@edital.pdf" \
-  http://127.0.0.1:8000/api/v1/documents
+  http://127.0.0.1:18110/api/v1/documents
 ```
 
 A documentação OpenAPI fica em `/docs`. Em produção, restrinja essa rota no proxy.

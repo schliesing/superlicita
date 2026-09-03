@@ -1,0 +1,68 @@
+# Navegação controlada
+
+## Ordem obrigatória
+
+1. Agent Browser.
+2. Playwright com Chrome.
+3. Playwright com o executável do CloakBrowser.
+
+Desça um nível somente após falha registrada do nível anterior. CloakBrowser é
+fallback para incompatibilidade ou bloqueio técnico, não mecanismo para contornar
+controle de acesso.
+
+## Agent Browser
+
+- fixe uma versão aprovada;
+- use sessão exclusiva por trabalho;
+- defina `AGENT_BROWSER_ALLOWED_DOMAINS`;
+- defina `AGENT_BROWSER_CONTENT_BOUNDARIES=1`;
+- limite `AGENT_BROWSER_MAX_OUTPUT`;
+- use política de ação negando downloads executáveis e mutações;
+- abra, faça snapshot, interaja por referência e feche a sessão.
+
+Exemplo de leitura:
+
+```bash
+AGENT_BROWSER_ALLOWED_DOMAINS=pncp.gov.br,www.gov.br \
+AGENT_BROWSER_CONTENT_BOUNDARIES=1 \
+agent-browser --session super-iago-pncp open https://www.gov.br/pncp/pt-br
+agent-browser --session super-iago-pncp snapshot -i -c
+agent-browser --session super-iago-pncp close
+```
+
+## Playwright
+
+- use contexto novo por trabalho;
+- bloqueie navegação fora dos domínios permitidos;
+- não persista cookies por padrão;
+- capture URL final e conteúdo principal;
+- feche página, contexto e navegador em `finally`.
+
+## CloakBrowser
+
+Use o executável fornecido por `cloakbrowser info` como `executable_path` do
+Playwright. Não invoque navegador adicional quando Playwright comum funcionar.
+
+## Falhas que justificam fallback
+
+- navegador primário indisponível;
+- erro de renderização comprovado;
+- seletor inacessível após snapshot novo;
+- bloqueio técnico que não seja CAPTCHA, MFA ou proibição de acesso;
+- incompatibilidade do Chrome padrão com o portal.
+
+## Recibo
+
+Cada navegação grava:
+
+- `job_id`;
+- backend usado;
+- backend anterior e falha resumida;
+- modo operacional;
+- URL inicial e URL final;
+- domínios permitidos;
+- horário de início e fim;
+- ações realizadas;
+- arquivos baixados com SHA-256;
+- aprovação humana associada, quando aplicável;
+- status de fechamento da sessão.

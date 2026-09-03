@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from typing import Any, Literal
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -16,6 +17,79 @@ class SourceItem(BaseModel):
     status: str
     priority: int
     notes: str | None = None
+    api_base: str | None = None
+    documentation_url: str | None = None
+    browser_url: str | None = None
+    credential_env: str | None = None
+    allowed_domains: list[str] = Field(default_factory=list)
+    actor_modes: list[Literal["empresa", "orgao_publico"]] = Field(
+        default_factory=lambda: ["empresa", "orgao_publico"]
+    )
+    read_only: bool = True
+
+    @field_validator("domain", "api_base", "documentation_url", "browser_url")
+    @classmethod
+    def require_https(cls, value: str | None) -> str | None:
+        if value is not None and urlsplit(value).scheme != "https":
+            raise ValueError("Fontes externas devem usar HTTPS.")
+        return value
+
+    @field_validator("allowed_domains")
+    @classmethod
+    def clean_allowed_domains(cls, values: list[str]) -> list[str]:
+        cleaned = list(dict.fromkeys(value.strip().lower() for value in values if value.strip()))
+        if any("://" in value or "/" in value for value in cleaned):
+            raise ValueError("allowed_domains aceita apenas nomes de host.")
+        return cleaned
+
+    @model_validator(mode="after")
+    def browser_host_is_allowed(self) -> "SourceItem":
+        if self.browser_url is None:
+            return self
+        host = urlsplit(self.browser_url).hostname
+        if host not in self.allowed_domains:
+            raise ValueError("O host de browser_url precisa constar em allowed_domains.")
+        return self
+
+
+class SuperIagoCapability(BaseModel):
+    id: str
+    name: str
+    provider: str
+    actor_modes: list[Literal["empresa", "orgao_publico"]]
+    status: Literal["ready", "adapter_required", "quarantine"]
+    human_approval_required: bool
+    description: str
+    operations: list[str]
+
+
+class SuperIagoProfile(BaseModel):
+    name: str
+    role: str
+    primary_channel: str
+    web_channel: str
+    actor_modes: list[Literal["empresa", "orgao_publico"]]
+    browser_order: list[str]
+    capabilities: list[SuperIagoCapability]
+
+
+class SuperIagoRouteRequest(BaseModel):
+    actor_mode: Literal["empresa", "orgao_publico"]
+    channel: Literal["whatsapp", "web", "internal_api"]
+    capability_id: str = Field(min_length=2, max_length=120)
+    operation: str = Field(min_length=2, max_length=120)
+    approval_ref: str | None = Field(default=None, min_length=8, max_length=200)
+
+
+class SuperIagoRouteDecision(BaseModel):
+    capability_id: str
+    operation: str
+    provider: str
+    actor_mode: Literal["empresa", "orgao_publico"]
+    channel: Literal["whatsapp", "web", "internal_api"]
+    state: Literal["ready", "approval_required", "adapter_required", "quarantine"]
+    can_execute: bool
+    approval_ref: str | None = None
 
 
 class DocumentOut(BaseModel):

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Super-Iago Operador"
+  short_description: "Executa fluxos licitatórios nos dois perfis"
+  default_prompt: "Use $super-iago-operador para executar uma tarefa licitatória no modo empresa ou órgão público."
+policy:
+  allow_implicit_invocation: true
