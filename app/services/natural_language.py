@@ -124,7 +124,9 @@ def parse_procurement_command(
         local_holidays=request.local_holidays,
         page_size=50,
         all_pages=target_year is not None or "todos" in text or "todas" in text,
-        enrich=True,
+        # A primeira resposta conversacional precisa ser rápida. Itens, valores e
+        # anexos completos são buscados sob demanda quando o usuário abre a contratação.
+        enrich=False,
     )
 
 

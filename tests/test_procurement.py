@@ -153,6 +153,7 @@ def test_plural_procurement_with_open_proposals_routes_to_pncp() -> None:
     assert parsed.modality_codes == [6]
     assert parsed.status == "recebendo_proposta"
     assert parsed.next_business_days == 30
+    assert parsed.enrich is False
 
 
 def test_search_rejects_wrong_modality_and_unrelated_object() -> None:
