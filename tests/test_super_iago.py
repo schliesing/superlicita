@@ -9,7 +9,16 @@ def ready_integrations():
     checked_at = datetime.now(timezone.utc)
     return {
         name: IntegrationProbe(status="ready", detail="ok", checked_at=checked_at)
-        for name in ("pncp", "driago", "escriba", "twenty", "whatsapp", "research", "speech")
+        for name in (
+            "pncp",
+            "driago",
+            "escriba",
+            "twenty",
+            "whatsapp",
+            "research",
+            "scrapecreators",
+            "speech",
+        )
     }
 
 
@@ -35,6 +44,8 @@ def test_capabilities_are_truthful_about_integration_state():
     assert capabilities["produzir_documentos"].provider == "superlicita"
     assert capabilities["produzir_documentos"].status == "ready"
     assert capabilities["pesquisar_legislacao"].status == "ready"
+    assert capabilities["dossie_empresa"].status == "ready"
+    assert capabilities["pesquisar_pessoa"].status == "ready"
     assert capabilities["memoria_rag"].status == "ready"
     assert capabilities["crm_twenty"].status == "ready"
     assert capabilities["ferramentas_pdf"].operations[:2] == [
@@ -50,6 +61,26 @@ def test_capabilities_are_truthful_about_integration_state():
         "playwright",
         "agent_browser",
     ]
+
+
+def test_profile_teaches_source_roles_without_exposing_secret_values():
+    profile = super_iago_profile(ready_integrations())
+    providers = {item.id: item for item in profile.research_providers}
+    assert providers["portal-transparencia"].execution == "integrated"
+    assert providers["portal-transparencia"].evidence_role == "primary"
+    assert "apify" not in providers
+    assert "virustotal" not in providers
+    assert "browser-use-cloud" not in providers
+    assert providers["scrapecreators"].execution == "integrated"
+    assert providers["scrapecreators"].never_use_as == [
+        "identificação civil",
+        "sanção",
+        "vínculo societário",
+    ]
+    assert any("API oficial" in rule for rule in profile.research_rules)
+    serialized = profile.model_dump_json()
+    assert "cofrekey" not in serialized
+    assert "PORTAL_TRANSPARENCIA_KEY" in serialized
 
 
 def test_whatsapp_request_routes_only_ready_capability():
@@ -105,13 +136,13 @@ def test_unknown_operation_is_rejected():
         )
 
 
-def test_external_capabilities_fail_closed_without_runtime_probes():
+def test_existing_connectors_fail_closed_as_unavailable_without_runtime_probes():
     profile = super_iago_profile()
     capabilities = {item.id: item for item in profile.capabilities}
-    assert capabilities["pesquisar_licitacoes"].status == "adapter_required"
-    assert capabilities["ferramentas_pdf"].status == "adapter_required"
-    assert capabilities["crm_twenty"].status == "adapter_required"
-    assert capabilities["navegar_portais"].status == "adapter_required"
+    assert capabilities["pesquisar_licitacoes"].status == "unavailable"
+    assert capabilities["ferramentas_pdf"].status == "unavailable"
+    assert capabilities["crm_twenty"].status == "unavailable"
+    assert capabilities["navegar_portais"].status == "unavailable"
 
 
 def test_capabilities_use_their_actual_runtime_dependency():

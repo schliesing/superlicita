@@ -1,0 +1,22 @@
+[Unit]
+Description=Super-Iago Claude OAuth channel for Meta WhatsApp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/Superlicita
+Environment=DISABLE_AUTOUPDATER=1
+ExecStart=/root/Superlicita/scripts/run-super-iago-claude-channel-expect
+Restart=always
+RestartSec=10
+KillMode=control-group
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

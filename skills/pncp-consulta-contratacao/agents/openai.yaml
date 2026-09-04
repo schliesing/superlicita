@@ -1,0 +1,3 @@
+interface:
+  display_name: "Consulta PNCP e Compras.gov.br"
+  short_description: "Pesquisar editais, atas, itens e propostas"

@@ -17,6 +17,7 @@ from app.connectors.compras_gov import ComprasGovClient
 from app.connectors.driago import DriagoCompatibilityClient
 from app.connectors.escriba import EscribaClient
 from app.connectors.pncp import PNCPClient
+from app.connectors.scrapecreators import ScrapeCreatorsClient
 from app.connectors.speech import LocalSpeechClient
 from app.db import get_db
 from app.models import (
@@ -54,6 +55,8 @@ from app.schemas import (
     PersonDossierRequest,
     ProcurementSearchRequest,
     ProcurementSearchResponse,
+    PublicWebEnrichmentRequest,
+    PublicWebEnrichmentResponse,
     SearchHit,
     SearchRequest,
     SpeechSynthesisRequest,
@@ -282,6 +285,22 @@ def get_planning_schema(document_type: str) -> PlanningSchema:
 @router.post("/research/deep", response_model=DeepResearchResponse)
 async def run_deep_research(request: DeepResearchRequest) -> DeepResearchResponse:
     return await deep_research(request)
+
+
+@router.post("/research/public-enrichment", response_model=PublicWebEnrichmentResponse)
+async def run_public_web_enrichment(
+    request: PublicWebEnrichmentRequest,
+) -> PublicWebEnrichmentResponse:
+    try:
+        return await ScrapeCreatorsClient().public_web_search(
+            request.query,
+            region=request.region,
+            limit=request.limit,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"ScrapeCreators indisponível: {exc}") from exc
 
 
 @router.get("/documents/tools", response_model=dict)

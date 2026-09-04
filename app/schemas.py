@@ -69,6 +69,18 @@ class IntegrationProbe(BaseModel):
     checked_at: datetime
 
 
+class ResearchProvider(BaseModel):
+    id: str
+    name: str
+    endpoint: str
+    credential_envs: list[str] = Field(default_factory=list)
+    execution: Literal["integrated", "adapter_required"]
+    evidence_role: Literal["primary", "discovery", "corroboration", "executor"]
+    cost_policy: str
+    use_for: list[str]
+    never_use_as: list[str] = Field(default_factory=list)
+
+
 class SuperIagoProfile(BaseModel):
     name: str
     role: str
@@ -77,6 +89,8 @@ class SuperIagoProfile(BaseModel):
     actor_modes: list[Literal["empresa", "orgao_publico"]]
     browser_order: list[str]
     capabilities: list[SuperIagoCapability]
+    research_rules: list[str]
+    research_providers: list[ResearchProvider]
     integrations: dict[str, IntegrationProbe] = Field(default_factory=dict)
 
 
@@ -512,7 +526,7 @@ class ResearchSource(BaseModel):
     source_type: Literal["tcu", "agu", "planalto", "government", "web"] = "web"
     official: bool = False
     fetched_at: datetime | None = None
-    search_backend: Literal["searxng", "minimax-search"] | None = None
+    search_backend: Literal["searxng", "minimax-search", "scrapecreators"] | None = None
     retrieval_backend: Literal["direct", "agent-reach-jina"] = "direct"
 
 
@@ -534,6 +548,21 @@ class DeepResearchResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     contradictions: list[str] = Field(default_factory=list)
     synthesized: bool = False
+
+
+class PublicWebEnrichmentRequest(BaseModel):
+    query: str = Field(min_length=3, max_length=500)
+    region: Literal["BR"] = "BR"
+    limit: int = Field(default=10, ge=1, le=10)
+    credit_budget: Literal[1]
+
+
+class PublicWebEnrichmentResponse(BaseModel):
+    provider: Literal["scrapecreators"] = "scrapecreators"
+    query: str
+    sources: list[ResearchSource]
+    credits_charged: int
+    credits_remaining: int | None = None
 
 
 class PersonDossierRequest(BaseModel):

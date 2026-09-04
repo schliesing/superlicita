@@ -50,6 +50,7 @@ sources:
     allowed_domains: [api.portaldatransparencia.gov.br, portaldatransparencia.gov.br]
     actor_modes: [empresa, orgao_publico]
     read_only: true
+    notes: O cofre guarda PORTAL_TRANSPARENCIA_KEY. O compose injeta no container como PORTAL_TRANSPARENCIA_TOKEN.
 
   - id: rfb-cnpj-bulk
     name: Receita Federal - Dados Abertos do CNPJ

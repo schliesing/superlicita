@@ -76,7 +76,7 @@ async def _fetch_company(cnpj: str) -> tuple[dict[str, Any], list[str]]:
 
 
 async def _sanctions(cnpj: str) -> tuple[dict[str, Any], list[str]]:
-    token = get_settings().portal_transparencia_token
+    token = get_settings().transparencia_token()
     empty = {
         "disponivel": False,
         "ceis": [],

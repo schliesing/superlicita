@@ -7,13 +7,15 @@ from app.schemas import (
     SuperIagoRouteDecision,
     SuperIagoRouteRequest,
 )
+from app.services.research_policy import RESEARCH_RULES, research_provider_catalog
 
 
 def _integration_state(
     integrations: Mapping[str, IntegrationProbe] | None, name: str
 ) -> str:
     if integrations is None:
-        return "adapter_required"
+        # O conector existe; sem uma sonda atual não há prova de disponibilidade.
+        return "unavailable"
     probe = integrations.get(name)
     return "ready" if probe and probe.status == "ready" else "unavailable"
 
@@ -51,6 +53,51 @@ def capability_catalog(
             human_approval_required=False,
             description="Consulta fontes oficiais e preserva vigência, versão e localização.",
             operations=["buscar_norma", "verificar_vigencia", "buscar_jurisprudencia"],
+        ),
+        SuperIagoCapability(
+            id="dossie_empresa",
+            name="Gerar dossiê público de empresa",
+            provider="superlicita",
+            actor_modes=["empresa", "orgao_publico"],
+            status="ready",
+            human_approval_required=False,
+            description=(
+                "Cruza cadastro, quadro societário, sanções oficiais, licitações e sinais públicos "
+                "a partir de um CNPJ."
+            ),
+            operations=[
+                "consultar_cnpj",
+                "consultar_sancoes",
+                "mapear_socios",
+                "buscar_licitacoes",
+                "pesquisar_presenca_digital",
+            ],
+        ),
+        SuperIagoCapability(
+            id="pesquisar_pessoa",
+            name="Pesquisar pessoa em fontes públicas",
+            provider="driago",
+            actor_modes=["empresa", "orgao_publico"],
+            status=_integration_state(integrations, "driago"),
+            human_approval_required=False,
+            description=(
+                "Preserva a pesquisa pública de pessoa do Dr. Iago, sem inferir identidade por "
+                "coincidência de nome ou rede social."
+            ),
+            operations=["pesquisar_nome", "consultar_fontes_publicas", "mapear_presenca_digital"],
+        ),
+        SuperIagoCapability(
+            id="enriquecer_presenca_digital",
+            name="Enriquecer presença digital pública",
+            provider="scrapecreators",
+            actor_modes=["empresa", "orgao_publico"],
+            status=_integration_state(integrations, "scrapecreators"),
+            human_approval_required=True,
+            description=(
+                "Pesquisa sinais públicos complementares com orçamento explícito de um crédito; "
+                "não substitui fonte oficial."
+            ),
+            operations=["buscar_web_publica"],
         ),
         SuperIagoCapability(
             id="produzir_documentos",
@@ -137,6 +184,8 @@ def super_iago_profile(
             "playwright",
         ],
         capabilities=capability_catalog(integrations),
+        research_rules=list(RESEARCH_RULES),
+        research_providers=research_provider_catalog(),
         integrations=dict(integrations or {}),
     )
 

@@ -8,6 +8,7 @@ from app.connectors.driago import DriagoCompatibilityClient
 from app.connectors.escriba import EscribaClient
 from app.connectors.pncp import PNCPClient
 from app.connectors.research import ResearchClient
+from app.connectors.scrapecreators import ScrapeCreatorsClient
 from app.connectors.speech import LocalSpeechClient
 from app.connectors.twenty import TwentyClient
 from app.connectors.whatsapp import WhatsAppGatewayClient
@@ -50,6 +51,12 @@ async def _research() -> object:
     return sources
 
 
+async def _scrapecreators() -> object:
+    if not ScrapeCreatorsClient().configured():
+        raise RuntimeError("credential_missing")
+    return {"configured": True, "probe": "credit_free"}
+
+
 async def _speech() -> object:
     return await LocalSpeechClient(timeout=12.0).health()
 
@@ -61,6 +68,7 @@ PROBES: dict[str, Callable[[], Awaitable[object]]] = {
     "twenty": _twenty,
     "whatsapp": _whatsapp,
     "research": _research,
+    "scrapecreators": _scrapecreators,
     "speech": _speech,
 }
 

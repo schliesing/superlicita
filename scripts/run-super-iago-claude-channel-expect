@@ -1,0 +1,31 @@
+#!/usr/bin/expect -f
+
+set timeout 90
+log_user 1
+
+trap {
+  catch {close -i $spawn_id}
+  catch {wait}
+  exit 0
+} {SIGTERM SIGINT}
+
+spawn -noecho /root/Superlicita/scripts/run-super-iago-claude-channel.sh
+expect {
+  -re {I am using this for local development} {
+    send -- "\r"
+    set timeout -1
+    expect eof
+  }
+  -re {Try ".*"} {
+    set timeout -1
+    expect eof
+  }
+  timeout {
+    puts stderr "Claude não abriu o canal Meta dentro do prazo."
+    exit 124
+  }
+  eof {
+    set result [wait]
+    exit [lindex $result 3]
+  }
+}

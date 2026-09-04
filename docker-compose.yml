@@ -10,10 +10,12 @@ x-app-environment: &app-environment
   S3_SECRET_KEY: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
   S3_BUCKET: licitacore
   WEB_ORIGIN: ${SUPERLICITA_PUBLIC_URL:-https://superiago.licitatech.online}
-  PORTAL_TRANSPARENCIA_TOKEN: ${PORTAL_TRANSPARENCIA_TOKEN:-}
+  PORTAL_TRANSPARENCIA_TOKEN: ${PORTAL_TRANSPARENCIA_TOKEN:-${PORTAL_TRANSPARENCIA_KEY:-}}
   SEARXNG_URL: http://host.docker.internal:8888/search
   MINIMAX_API_KEY: ${MINIMAX_API_KEY:?MINIMAX_API_KEY obrigatorio}
   MINIMAX_SEARCH_URL: https://api.minimax.io/v1/coding_plan/search
+  SCRAPECREATORS_API_KEY: ${SCRAPECREATORS_API_KEY:-}
+  SCRAPECREATORS_URL: https://api.scrapecreators.com/v1
   DRIAGO_URL: http://agent-python:5001
   TTS_LOCAL_URL: http://host.docker.internal:8791
   ESCRIBA_URL: http://escriba-api:8090

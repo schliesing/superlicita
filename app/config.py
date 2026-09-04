@@ -1,9 +1,27 @@
 from functools import lru_cache
+from os import environ
 from pathlib import Path
+from typing import Mapping
 from uuid import UUID
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def resolve_portal_transparencia_token(
+    configured: str | None = None,
+    env: Mapping[str, str] | None = None,
+) -> str | None:
+    """Aceita TOKEN (nome do container) ou KEY (nome no cofre). String vazia não conta."""
+    source = environ if env is None else env
+    for candidate in (
+        configured,
+        source.get("PORTAL_TRANSPARENCIA_TOKEN"),
+        source.get("PORTAL_TRANSPARENCIA_KEY"),
+    ):
+        if candidate and candidate.strip():
+            return candidate.strip()
+    return None
 
 
 class Settings(BaseSettings):
@@ -33,6 +51,8 @@ class Settings(BaseSettings):
     searxng_url: str = "http://host.docker.internal:8888/search"
     minimax_api_key: str | None = None
     minimax_search_url: str = "https://api.minimax.io/v1/coding_plan/search"
+    scrapecreators_api_key: str | None = None
+    scrapecreators_url: str = "https://api.scrapecreators.com/v1"
     driago_url: str = "http://host.docker.internal:5001"
     tts_local_url: str = "http://host.docker.internal:8791"
     escriba_url: str = "http://host.docker.internal:8090"
@@ -54,6 +74,9 @@ class Settings(BaseSettings):
             "text/html",
         }
     )
+
+    def transparencia_token(self) -> str | None:
+        return resolve_portal_transparencia_token(self.portal_transparencia_token)
 
 
 @lru_cache

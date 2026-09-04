@@ -41,7 +41,8 @@ Use arquivos CSV oficiais para cargas grandes. Use API para consultas pontuais.
 
 - base: `https://api.portaldatransparencia.gov.br/api-de-dados`
 - OpenAPI: `https://api.portaldatransparencia.gov.br/v3/api-docs`
-- credencial: variável `PORTAL_TRANSPARENCIA_TOKEN`
+- credencial no cofre: `PORTAL_TRANSPARENCIA_KEY`
+- no container: `PORTAL_TRANSPARENCIA_TOKEN` (compose copia KEY se TOKEN estiver vazio)
 - header: `chave-api-dados`
 - rotas prioritárias:
   - `/ceis`, `/cnep`, `/cepim`, `/acordos-leniencia`
