@@ -2,9 +2,9 @@
 set -euo pipefail
 
 SOURCE_ROOT="/root/worktrees/escriba-super-iago-deploy-20260904"
-EXPECTED_SOURCE_SHA="bbfa77034295a87838f5766e350da054316e9eb1"
-CANDIDATE_IMAGE="escriba-v2:super-iago-bbfa770"
-CANARY_NAME="escriba-super-iago-canary-bbfa770"
+EXPECTED_SOURCE_SHA="f7a775e48e520d8414cad3f5da5f019e176fa071"
+CANDIDATE_IMAGE="escriba-v2:super-iago-f7a775e"
+CANARY_NAME="escriba-super-iago-canary-f7a775e"
 CANARY_PORT="18095"
 CHECKER="/root/Superlicita/scripts/check-escriba-super-iago-canary.py"
 created="false"

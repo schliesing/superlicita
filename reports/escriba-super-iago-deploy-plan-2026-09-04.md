@@ -13,8 +13,8 @@ Autoridade explicita: Rafa determinou nesta conversa: "entao construa tudo para 
 - Compose: `/root/escriba-v2/docker-compose.yml`, somente servico `escriba-api`.
 - Bind atual e futuro: `127.0.0.1:8090`.
 - Dados persistentes: `/root/escriba-v2/data`, `/root/escriba-v2/uploads` e `/root/escriba-v2/logs` permanecem montados sem migracao.
-- Fonte candidata: `schliesing/escriba-v2` `main`, commit `bbfa77034295a87838f5766e350da054316e9eb1`.
-- Imagem candidata: `escriba-v2:super-iago-bbfa770`.
+- Fonte candidata: `schliesing/escriba-v2` `main`, commit `f7a775e48e520d8414cad3f5da5f019e176fa071`.
+- Imagem candidata: `escriba-v2:super-iago-f7a775e`.
 - Excluidos: Nginx, DNS, firewall, outros containers, schemas, dados e autenticacao de usuario.
 - Sessoes e locks: lock exclusivo `/run/lock/escriba-super-iago-deploy.lock`; nenhuma outra sessao pode operar o corte.
 
@@ -72,4 +72,5 @@ Restaure o backup SQLite somente se houver corrupcao comprovada e depois de inte
 
 - PR `#24`: ponte e motor documental, CI `33826391121` verde, merge `0ea3312`.
 - PR `#26`: Poppler na imagem de producao, CI `33826860760` verde, merge `bbfa770`.
-- Suite local do Escriba: 125 testes passaram.
+- PR `#28`: perfil gravavel e ambiente isolado do LibreOffice, CI `33827727603` verde, merge `f7a775e`.
+- Suite local do Escriba: 126 testes passaram.
