@@ -270,6 +270,39 @@ def test_official_proposal_search_uses_supported_query_contract() -> None:
     assert "tamanhoPagina" not in captured["params"]
 
 
+def test_official_search_treats_204_as_complete_empty_page() -> None:
+    class Response:
+        status_code = 204
+
+    class AsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def get(self, url, params):
+            return Response()
+
+    original = httpx.AsyncClient
+    httpx.AsyncClient = AsyncClient
+    try:
+        result = asyncio.run(
+            PNCPClient().search_by_publication(
+                date(2026, 9, 3),
+                date(2026, 9, 3),
+                6,
+            )
+        )
+    finally:
+        httpx.AsyncClient = original
+
+    assert result == ([], 0, True)
+
+
 def test_search_falls_back_to_official_api_when_public_index_disconnects() -> None:
     class FallbackPNCPClient(FakePNCPClient):
         async def portal_search(self, *args, **kwargs):

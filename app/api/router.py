@@ -102,14 +102,16 @@ def sources() -> list[SourceItem]:
 
 @router.get("/super-iago/profile", response_model=SuperIagoProfile)
 async def get_super_iago_profile() -> SuperIagoProfile:
-    integrations = await probe_integrations()
+    # Perfil e decisões são gates operacionais. Não podem reutilizar um estado
+    # "ready" depois que uma dependência caiu.
+    integrations = await probe_integrations(force=True)
     return super_iago_profile(integrations)
 
 
 @router.post("/super-iago/route", response_model=SuperIagoRouteDecision)
 async def route_super_iago(request: SuperIagoRouteRequest) -> SuperIagoRouteDecision:
     try:
-        integrations = await probe_integrations()
+        integrations = await probe_integrations(force=True)
         return route_super_iago_request(request, integrations)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

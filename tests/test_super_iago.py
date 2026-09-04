@@ -111,6 +111,26 @@ def test_external_capabilities_fail_closed_without_runtime_probes():
     assert capabilities["pesquisar_licitacoes"].status == "adapter_required"
     assert capabilities["ferramentas_pdf"].status == "adapter_required"
     assert capabilities["crm_twenty"].status == "adapter_required"
+    assert capabilities["navegar_portais"].status == "adapter_required"
+
+
+def test_capabilities_use_their_actual_runtime_dependency():
+    integrations = ready_integrations()
+    integrations["driago"] = IntegrationProbe(
+        status="unavailable", detail="ConnectError", checked_at=datetime.now(timezone.utc)
+    )
+    capabilities = {item.id: item for item in super_iago_profile(integrations).capabilities}
+    assert capabilities["crm_twenty"].status == "ready"
+    assert capabilities["memoria_rag"].status == "ready"
+    assert capabilities["navegar_portais"].status == "unavailable"
+
+    integrations = ready_integrations()
+    integrations["twenty"] = IntegrationProbe(
+        status="unavailable", detail="ConnectError", checked_at=datetime.now(timezone.utc)
+    )
+    capabilities = {item.id: item for item in super_iago_profile(integrations).capabilities}
+    assert capabilities["crm_twenty"].status == "unavailable"
+    assert capabilities["navegar_portais"].status == "ready"
 
 
 def test_unavailable_integration_blocks_route():
