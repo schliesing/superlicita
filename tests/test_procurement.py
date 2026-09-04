@@ -268,3 +268,31 @@ def test_official_proposal_search_uses_supported_query_contract() -> None:
     assert captured["url"].endswith("/v1/contratacoes/proposta")
     assert captured["params"]["codigoUnidadeAdministrativa"] == "731060"
     assert "tamanhoPagina" not in captured["params"]
+
+
+def test_search_falls_back_to_official_api_when_public_index_disconnects() -> None:
+    class FallbackPNCPClient(FakePNCPClient):
+        async def portal_search(self, *args, **kwargs):
+            raise httpx.ReadError("disconnected")
+
+        async def search_by_proposal(self, _start, _end, modality_code, **_kwargs):
+            if modality_code != 6:
+                return [], 0, True
+            notices, total = await FakePNCPClient.portal_search(self)
+            return notices, total, False
+
+    result = asyncio.run(
+        search_procurements(
+            ProcurementSearchRequest(
+                query="limpeza",
+                modality_codes=[6],
+                next_business_days=3,
+                enrich=False,
+            ),
+            today=date(2026, 9, 3),
+            client=FallbackPNCPClient(),
+        )
+    )
+    assert result.returned == 1
+    assert result.results[0].numero_controle_pncp.endswith("000123/2026")
+    assert any("API oficial de Consultas" in warning for warning in result.warnings)
