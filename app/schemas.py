@@ -512,6 +512,7 @@ class ResearchSource(BaseModel):
     source_type: Literal["tcu", "agu", "planalto", "government", "web"] = "web"
     official: bool = False
     fetched_at: datetime | None = None
+    search_backend: Literal["searxng", "minimax-search"] | None = None
     retrieval_backend: Literal["direct", "agent-reach-jina"] = "direct"
 
 

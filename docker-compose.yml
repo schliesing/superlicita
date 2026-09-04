@@ -12,6 +12,8 @@ x-app-environment: &app-environment
   WEB_ORIGIN: ${SUPERLICITA_PUBLIC_URL:-https://superiago.licitatech.online}
   PORTAL_TRANSPARENCIA_TOKEN: ${PORTAL_TRANSPARENCIA_TOKEN:-}
   SEARXNG_URL: http://host.docker.internal:8888/search
+  MINIMAX_API_KEY: ${MINIMAX_API_KEY:?MINIMAX_API_KEY obrigatorio}
+  MINIMAX_SEARCH_URL: https://api.minimax.io/v1/coding_plan/search
   DRIAGO_URL: http://agent-python:5001
   TTS_LOCAL_URL: http://host.docker.internal:8791
   ESCRIBA_URL: http://escriba-api:8090

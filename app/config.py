@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     web_origin: str
     portal_transparencia_token: str | None = None
     searxng_url: str = "http://host.docker.internal:8888/search"
+    minimax_api_key: str | None = None
+    minimax_search_url: str = "https://api.minimax.io/v1/coding_plan/search"
     driago_url: str = "http://host.docker.internal:5001"
     tts_local_url: str = "http://host.docker.internal:8791"
     escriba_url: str = "http://host.docker.internal:8090"

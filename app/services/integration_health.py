@@ -43,8 +43,11 @@ async def _whatsapp() -> object:
     return await WhatsAppGatewayClient(timeout=12.0).health()
 
 
-async def _searxng() -> object:
-    return await ResearchClient(timeout=12.0).search("site:gov.br licitação", limit=1)
+async def _research() -> object:
+    sources = await ResearchClient(timeout=12.0).search("site:gov.br licitação", limit=1)
+    if not sources:
+        raise RuntimeError("no_sources")
+    return sources
 
 
 async def _speech() -> object:
@@ -57,7 +60,7 @@ PROBES: dict[str, Callable[[], Awaitable[object]]] = {
     "escriba": _escriba,
     "twenty": _twenty,
     "whatsapp": _whatsapp,
-    "searxng": _searxng,
+    "research": _research,
     "speech": _speech,
 }
 

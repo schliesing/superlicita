@@ -9,7 +9,7 @@ def ready_integrations():
     checked_at = datetime.now(timezone.utc)
     return {
         name: IntegrationProbe(status="ready", detail="ok", checked_at=checked_at)
-        for name in ("pncp", "driago", "escriba", "twenty", "whatsapp", "searxng", "speech")
+        for name in ("pncp", "driago", "escriba", "twenty", "whatsapp", "research", "speech")
     }
 
 

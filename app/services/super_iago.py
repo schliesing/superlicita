@@ -47,7 +47,7 @@ def capability_catalog(
             name="Pesquisar legislação",
             provider="superlicita-governo",
             actor_modes=["empresa", "orgao_publico"],
-            status=_integration_state(integrations, "searxng"),
+            status=_integration_state(integrations, "research"),
             human_approval_required=False,
             description="Consulta fontes oficiais e preserva vigência, versão e localização.",
             operations=["buscar_norma", "verificar_vigencia", "buscar_jurisprudencia"],
