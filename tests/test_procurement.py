@@ -38,6 +38,15 @@ class FakePNCPClient:
     async def procurement_items(self, *args, **kwargs):
         return [{"valorTotal": 125000.50}]
 
+    async def search_by_proposal(self, _start, _end, modality_code, **_kwargs):
+        if modality_code != 6:
+            return [], 0, True
+        notices, total = await self.portal_search()
+        return notices, total, False
+
+    async def search_by_publication(self, _start, _end, modality_code, **_kwargs):
+        return await self.search_by_proposal(_start, _end, modality_code, **_kwargs)
+
 
 def test_search_filters_business_window_and_enriches_value() -> None:
     request = ProcurementSearchRequest(
@@ -51,6 +60,7 @@ def test_search_filters_business_window_and_enriches_value() -> None:
     )
     assert result.end_date == date(2026, 9, 8)
     assert result.total == 75
+    assert result.source_total == 75
     assert result.returned == 1
     assert result.fetched == 2
     assert result.results[0].uasg == "731060"
@@ -210,3 +220,51 @@ def test_portal_search_encodes_modalities_as_repeated_query_values() -> None:
     client = CapturingPNCPClient()
     asyncio.run(client.portal_search("limpeza", modality_codes=[4, 6, 8]))
     assert client.captured["modalidades"] == ["4", "6", "8"]
+
+
+def test_official_proposal_search_uses_supported_query_contract() -> None:
+    captured: dict = {}
+
+    class Response:
+        status_code = 200
+
+        @staticmethod
+        def raise_for_status():
+            return None
+
+        @staticmethod
+        def json():
+            return {"data": [], "totalRegistros": 0, "totalPaginas": 1}
+
+    class AsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def get(self, url, params):
+            captured.update({"url": url, "params": dict(params)})
+            return Response()
+
+    original = httpx.AsyncClient
+    httpx.AsyncClient = AsyncClient
+    try:
+        result = asyncio.run(
+            PNCPClient().search_by_proposal(
+                date(2026, 9, 3),
+                date(2026, 9, 8),
+                6,
+                administrative_unit_code="731060",
+            )
+        )
+    finally:
+        httpx.AsyncClient = original
+
+    assert result == ([], 0, True)
+    assert captured["url"].endswith("/v1/contratacoes/proposta")
+    assert captured["params"]["codigoUnidadeAdministrativa"] == "731060"
+    assert "tamanhoPagina" not in captured["params"]

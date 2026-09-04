@@ -1,11 +1,20 @@
 import pytest
+from datetime import datetime, timezone
 
-from app.schemas import SuperIagoRouteRequest
+from app.schemas import IntegrationProbe, SuperIagoRouteRequest
 from app.services.super_iago import route_super_iago_request, super_iago_profile
 
 
+def ready_integrations():
+    checked_at = datetime.now(timezone.utc)
+    return {
+        name: IntegrationProbe(status="ready", detail="ok", checked_at=checked_at)
+        for name in ("pncp", "driago", "escriba", "twenty", "whatsapp", "searxng", "speech")
+    }
+
+
 def test_super_iago_is_gate_for_both_actor_modes():
-    profile = super_iago_profile()
+    profile = super_iago_profile(ready_integrations())
     assert profile.name == "Super-Iago"
     assert profile.actor_modes == ["empresa", "orgao_publico"]
     assert profile.primary_channel == "WhatsApp via wa-gateway"
@@ -19,9 +28,11 @@ def test_super_iago_is_gate_for_both_actor_modes():
 
 
 def test_capabilities_are_truthful_about_integration_state():
-    capabilities = {item.id: item for item in super_iago_profile().capabilities}
+    capabilities = {
+        item.id: item for item in super_iago_profile(ready_integrations()).capabilities
+    }
     assert capabilities["pesquisar_licitacoes"].status == "ready"
-    assert capabilities["produzir_documentos"].provider == "escriba"
+    assert capabilities["produzir_documentos"].provider == "superlicita"
     assert capabilities["produzir_documentos"].status == "ready"
     assert capabilities["pesquisar_legislacao"].status == "ready"
     assert capabilities["memoria_rag"].status == "ready"
@@ -48,7 +59,8 @@ def test_whatsapp_request_routes_only_ready_capability():
             channel="whatsapp",
             capability_id="pesquisar_licitacoes",
             operation="buscar",
-        )
+        ),
+        ready_integrations(),
     )
     assert decision.can_execute is True
     assert decision.provider == "superlicita"
@@ -62,7 +74,8 @@ def test_ready_document_route_and_quarantined_agent_browser():
             channel="whatsapp",
             capability_id="produzir_documentos",
             operation="gerar",
-        )
+        ),
+        ready_integrations(),
     )
     browser = route_super_iago_request(
         SuperIagoRouteRequest(
@@ -70,7 +83,8 @@ def test_ready_document_route_and_quarantined_agent_browser():
             channel="web",
             capability_id="navegar_portais",
             operation="agent_browser",
-        )
+        ),
+        ready_integrations(),
     )
     assert document.can_execute is True
     assert document.state == "ready"
@@ -86,5 +100,32 @@ def test_unknown_operation_is_rejected():
                 channel="internal_api",
                 capability_id="pesquisar_licitacoes",
                 operation="assinar",
-            )
+            ),
+            ready_integrations(),
         )
+
+
+def test_external_capabilities_fail_closed_without_runtime_probes():
+    profile = super_iago_profile()
+    capabilities = {item.id: item for item in profile.capabilities}
+    assert capabilities["pesquisar_licitacoes"].status == "adapter_required"
+    assert capabilities["ferramentas_pdf"].status == "adapter_required"
+    assert capabilities["crm_twenty"].status == "adapter_required"
+
+
+def test_unavailable_integration_blocks_route():
+    integrations = ready_integrations()
+    integrations["escriba"] = IntegrationProbe(
+        status="unavailable", detail="ConnectError", checked_at=datetime.now(timezone.utc)
+    )
+    decision = route_super_iago_request(
+        SuperIagoRouteRequest(
+            actor_mode="empresa",
+            channel="web",
+            capability_id="ferramentas_pdf",
+            operation="ocr",
+        ),
+        integrations,
+    )
+    assert decision.can_execute is False
+    assert decision.state == "unavailable"

@@ -197,7 +197,8 @@ async def answer_natural_language(
     )
     answer = (
         f"Encontrei {result.returned} contratação(ões) nesta página para "
-        f"'{result.query}'{window}. A fonte informou {result.total} resultado(s) no total."
+        f"'{result.query}'{window}. Há {result.total} resultado(s) compatível(is) "
+        "no recorte oficial analisado."
     )
     actions = []
     if any(item.sequencial_compra for item in result.results):

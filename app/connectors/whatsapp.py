@@ -21,6 +21,12 @@ class WhatsAppGatewayClient:
     def headers(self) -> dict[str, str]:
         return {"X-Hub-Agent-Secret": self.secret or ""}
 
+    async def health(self) -> dict:
+        async with httpx.AsyncClient(timeout=min(self.timeout, 10.0)) as client:
+            response = await client.get(f"{self.base_url}/health")
+            response.raise_for_status()
+            return response.json()
+
     async def download_media(self, media_id: str) -> tuple[bytes, str]:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.get(

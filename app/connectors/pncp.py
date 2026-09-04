@@ -21,8 +21,9 @@ class PNCPClient:
     def _date(value: date) -> str:
         return value.strftime("%Y%m%d")
 
-    async def notices_by_publication(
+    async def _notices_by_period(
         self,
+        endpoint: str,
         start: date,
         end: date,
         modality_code: int,
@@ -30,20 +31,24 @@ class PNCPClient:
         uf: str | None = None,
         municipality_ibge: str | None = None,
         organization_cnpj: str | None = None,
+        administrative_unit_code: str | None = None,
         pages: int = 1,
         page_size: int = 50,
-    ) -> list[PNCPNotice]:
+    ) -> tuple[list[PNCPNotice], int, bool]:
         if end < start:
             raise ValueError("A data final deve ser igual ou posterior à inicial.")
         if (end - start).days > 366:
             raise ValueError("Consulte no máximo 366 dias por requisição.")
-        page_size = min(max(page_size, 1), 500)
+        if endpoint not in {"proposta", "publicacao"}:
+            raise ValueError("Recorte oficial do PNCP inválido.")
+        # A API de Consultas define paginação fixa e rejeita tamanhoPagina.
+        # Mantemos o argumento por compatibilidade com os chamadores.
+        _ = min(max(page_size, 1), 500)
         pages = min(max(pages, 1), 20)
         params: dict[str, Any] = {
             "dataInicial": self._date(start),
             "dataFinal": self._date(end),
             "codigoModalidadeContratacao": modality_code,
-            "tamanhoPagina": page_size,
         }
         if uf:
             params["uf"] = uf.upper()
@@ -51,25 +56,72 @@ class PNCPClient:
             params["codigoMunicipioIbge"] = municipality_ibge
         if organization_cnpj:
             params["cnpj"] = "".join(filter(str.isdigit, organization_cnpj))
+        if administrative_unit_code:
+            params["codigoUnidadeAdministrativa"] = administrative_unit_code
 
         records: list[dict] = []
+        total_records = 0
+        total_pages: int | None = None
+        last_page = 0
         async with httpx.AsyncClient(
-            timeout=self.timeout, headers={"Accept": "application/json"}
+            timeout=self.timeout,
+            headers={
+                "Accept": "application/json",
+                "Accept-Encoding": "identity",
+                "User-Agent": "Superlicita/0.5 (+https://github.com/schliesing/superlicita)",
+            },
         ) as client:
             for page in range(1, pages + 1):
                 params["pagina"] = page
                 response = await self._get_with_retry(
-                    client, f"{self.base_url}/v1/contratacoes/publicacao", params
+                    client, f"{self.base_url}/v1/contratacoes/{endpoint}", params
                 )
+                last_page = page
                 if response.status_code == 204:
+                    total_pages = page
                     break
                 response.raise_for_status()
                 payload = response.json()
                 current = payload.get("data") or payload.get("resultado") or []
                 records.extend(current)
-                if page >= int(payload.get("totalPaginas", page)):
+                total_records = int(payload.get("totalRegistros") or len(records))
+                total_pages = int(payload.get("totalPaginas") or page)
+                if page >= total_pages:
                     break
-        return [self._normalize(item) for item in records]
+        complete = total_pages is not None and last_page >= total_pages
+        return [self._normalize(item) for item in records], total_records, complete
+
+    async def search_by_publication(
+        self,
+        start: date,
+        end: date,
+        modality_code: int,
+        **kwargs: Any,
+    ) -> tuple[list[PNCPNotice], int, bool]:
+        return await self._notices_by_period(
+            "publicacao", start, end, modality_code, **kwargs
+        )
+
+    async def search_by_proposal(
+        self,
+        start: date,
+        end: date,
+        modality_code: int,
+        **kwargs: Any,
+    ) -> tuple[list[PNCPNotice], int, bool]:
+        return await self._notices_by_period("proposta", start, end, modality_code, **kwargs)
+
+    async def notices_by_publication(
+        self,
+        start: date,
+        end: date,
+        modality_code: int,
+        **kwargs: Any,
+    ) -> list[PNCPNotice]:
+        notices, _, _ = await self.search_by_publication(
+            start, end, modality_code, **kwargs
+        )
+        return notices
 
     @staticmethod
     async def _get_with_retry(
@@ -92,9 +144,9 @@ class PNCPClient:
         self, url: str, params: dict[str, Any] | None = None
     ) -> dict[str, Any] | list[dict[str, Any]] | None:
         headers = {
-            "Accept": "application/json",
-            "Accept-Encoding": "identity",
-            "Connection": "close",
+            "Accept": "application/json, text/plain, */*",
+            "Origin": "https://pncp.gov.br",
+            "Referer": "https://pncp.gov.br/app/editais",
             "User-Agent": "Superlicita/0.5 (+https://github.com/schliesing/superlicita)",
         }
         async with httpx.AsyncClient(timeout=self.timeout, headers=headers) as client:

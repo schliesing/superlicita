@@ -57,10 +57,16 @@ class SuperIagoCapability(BaseModel):
     name: str
     provider: str
     actor_modes: list[Literal["empresa", "orgao_publico"]]
-    status: Literal["ready", "adapter_required", "quarantine"]
+    status: Literal["ready", "unavailable", "adapter_required", "quarantine"]
     human_approval_required: bool
     description: str
     operations: list[str]
+
+
+class IntegrationProbe(BaseModel):
+    status: Literal["ready", "unavailable"]
+    detail: str
+    checked_at: datetime
 
 
 class SuperIagoProfile(BaseModel):
@@ -71,6 +77,7 @@ class SuperIagoProfile(BaseModel):
     actor_modes: list[Literal["empresa", "orgao_publico"]]
     browser_order: list[str]
     capabilities: list[SuperIagoCapability]
+    integrations: dict[str, IntegrationProbe] = Field(default_factory=dict)
 
 
 class SuperIagoRouteRequest(BaseModel):
@@ -87,7 +94,9 @@ class SuperIagoRouteDecision(BaseModel):
     provider: str
     actor_mode: Literal["empresa", "orgao_publico"]
     channel: Literal["whatsapp", "web", "internal_api"]
-    state: Literal["ready", "approval_required", "adapter_required", "quarantine"]
+    state: Literal[
+        "ready", "unavailable", "approval_required", "adapter_required", "quarantine"
+    ]
     can_execute: bool
     approval_ref: str | None = None
 
@@ -392,6 +401,7 @@ class ProcurementSearchResponse(BaseModel):
     business_days: int | None = None
     year: int | None = None
     total: int
+    source_total: int | None = None
     returned: int
     page: int
     page_size: int

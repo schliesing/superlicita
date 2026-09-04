@@ -1,6 +1,8 @@
 import asyncio
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
+
+import httpx
 
 from app.connectors.pncp import PNCPClient
 from app.schemas import (
@@ -95,45 +97,134 @@ async def search_procurements(
             "fechamentos do serviço público federal e os feriados locais informados."
         )
 
-    notices, total = await client.portal_search(
-        request.query,
-        status=request.status,
-        modality_codes=request.modality_codes,
-        uasg=request.uasg,
-        page=request.page,
-        page_size=request.page_size,
-    )
-    fetched = len(notices)
-    if request.all_pages and total > fetched:
-        last_page = min(
-            (total + request.page_size - 1) // request.page_size,
-            (request.max_records + request.page_size - 1) // request.page_size,
-        )
-        semaphore = asyncio.Semaphore(4)
+    notices: list[PNCPNotice] = []
+    source_total = 0
+    source_complete = False
+    source_label = "índice público"
+    source_name = "PNCP - índice público com fallback na API oficial"
+    portal_used = False
 
-        async def fetch_page(page: int) -> list[PNCPNotice]:
+    try:
+        portal_page = request.page if not request.all_pages else 1
+        notices, source_total = await client.portal_search(
+            request.query,
+            status=request.status,
+            modality_codes=request.modality_codes,
+            uasg=request.uasg,
+            page=portal_page,
+            page_size=request.page_size,
+        )
+        if request.all_pages and source_total > len(notices):
+            last_page = min(
+                (source_total + request.page_size - 1) // request.page_size,
+                (request.max_records + request.page_size - 1) // request.page_size,
+            )
+            semaphore = asyncio.Semaphore(4)
+
+            async def fetch_portal_page(page: int) -> list[PNCPNotice]:
+                async with semaphore:
+                    batch, _ = await client.portal_search(
+                        request.query,
+                        status=request.status,
+                        modality_codes=request.modality_codes,
+                        uasg=request.uasg,
+                        page=page,
+                        page_size=request.page_size,
+                    )
+                    return batch
+
+            batches = await asyncio.gather(
+                *(fetch_portal_page(page) for page in range(2, last_page + 1)),
+                return_exceptions=True,
+            )
+            for page, batch in zip(range(2, last_page + 1), batches, strict=True):
+                if isinstance(batch, BaseException):
+                    warnings.append(
+                        f"Página {page} do índice público falhou: {type(batch).__name__}."
+                    )
+                else:
+                    notices.extend(batch)
+        portal_used = True
+        source_complete = (
+            len(notices) >= source_total
+            if request.all_pages
+            else request.page * request.page_size >= source_total
+        )
+    except (httpx.HTTPError, ValueError) as exc:
+        warnings.append(
+            f"Índice público do PNCP indisponível ({type(exc).__name__}); "
+            "usada a API oficial de Consultas."
+        )
+
+    if not portal_used:
+        if request.status == "recebendo_proposta":
+            source_start = search_date
+            source_end = end_date or (search_date + timedelta(days=60))
+            search_method = client.search_by_proposal
+            source_label = "propostas abertas"
+        else:
+            if request.year is not None:
+                source_start = date(request.year, 1, 1)
+                source_end = date(request.year, 12, 31)
+                if request.year == search_date.year:
+                    source_end = search_date
+            else:
+                source_start = search_date - timedelta(days=90)
+                source_end = search_date
+            search_method = client.search_by_publication
+            source_label = "publicações"
+
+        pages_per_modality = request.page
+        if request.all_pages:
+            requested_pages = (
+                request.max_records + request.page_size * len(request.modality_codes) - 1
+            ) // (request.page_size * len(request.modality_codes))
+            pages_per_modality = max(pages_per_modality, requested_pages)
+        pages_per_modality = min(max(pages_per_modality, 1), 20)
+        semaphore = asyncio.Semaphore(3)
+
+        async def fetch_modality(modality: int):
             async with semaphore:
-                batch, _ = await client.portal_search(
-                    request.query,
-                    status=request.status,
-                    modality_codes=request.modality_codes,
-                    uasg=request.uasg,
-                    page=page,
+                return await search_method(
+                    source_start,
+                    source_end,
+                    modality,
+                    administrative_unit_code=request.uasg,
+                    pages=pages_per_modality,
                     page_size=request.page_size,
                 )
-                return batch
 
         batches = await asyncio.gather(
-            *(fetch_page(page) for page in range(request.page + 1, last_page + 1)),
+            *(fetch_modality(modality) for modality in request.modality_codes),
             return_exceptions=True,
         )
-        for page, batch in zip(range(request.page + 1, last_page + 1), batches, strict=True):
+        source_complete = True
+        successful_modalities = 0
+        first_error: BaseException | None = None
+        for modality, batch in zip(request.modality_codes, batches, strict=True):
             if isinstance(batch, BaseException):
-                warnings.append(f"Página {page} falhou: {type(batch).__name__}.")
-            else:
-                notices.extend(batch)
-        notices = notices[: request.max_records]
-        fetched = len(notices)
+                first_error = first_error or batch
+                source_complete = False
+                warnings.append(
+                    f"Modalidade {modality} falhou na API oficial: {type(batch).__name__}."
+                )
+                continue
+            successful_modalities += 1
+            items, modality_total, modality_complete = batch
+            notices.extend(items)
+            source_total += modality_total
+            source_complete = source_complete and modality_complete
+        if successful_modalities == 0 and first_error is not None:
+            raise first_error
+
+    unique: dict[str, PNCPNotice] = {}
+    for notice in notices:
+        key = notice.numero_controle_pncp or (
+            f"{notice.orgao}|{notice.objeto}|{notice.data_publicacao}"
+        )
+        unique[key] = notice
+    notices = list(unique.values())
+    fetched = len(notices)
     if start_date and end_date:
         filtered: list[PNCPNotice] = []
         for notice in notices:
@@ -144,6 +235,12 @@ async def search_procurements(
     if request.year is not None:
         notices = [notice for notice in notices if notice.ano_compra == request.year]
     notices = [notice for notice in notices if _matches_request(notice, request)]
+    notices.sort(key=lambda notice: notice.data_encerramento or "9999")
+    total = source_total if portal_used else len(notices)
+
+    start_index = 0 if portal_used or request.all_pages else (request.page - 1) * request.page_size
+    limit = request.max_records if request.all_pages else request.page_size
+    notices = notices[start_index : start_index + limit]
 
     if request.enrich and notices:
         semaphore = asyncio.Semaphore(6)
@@ -161,16 +258,15 @@ async def search_procurements(
 
         notices = list(await asyncio.gather(*(enrich(item) for item in notices)))
 
-    covered = fetched if request.all_pages else request.page * request.page_size
-    complete = covered >= total
+    complete = source_complete and start_index + len(notices) >= total
     if not complete:
         warnings.append(
-            f"A fonte informou {total} resultados. Esta resposta cobre até {covered}; "
-            "consulte as páginas seguintes para cobertura integral."
+            f"PNCP informou {source_total} registro(s) no recorte de {source_label}; "
+            f"{fetched} foram lidos antes do filtro. Amplie a paginação para cobertura integral."
         )
     return ProcurementSearchResponse(
         searched_at=datetime.now(BRASILIA),
-        source="PNCP - índice público e API oficial",
+        source=source_name,
         query=request.query,
         actor_mode=request.actor_mode,
         procurement_kind=request.procurement_kind,
@@ -181,6 +277,7 @@ async def search_procurements(
         business_days=request.next_business_days,
         year=request.year,
         total=total,
+        source_total=source_total,
         returned=len(notices),
         page=request.page,
         page_size=request.page_size,

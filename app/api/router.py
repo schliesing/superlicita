@@ -71,6 +71,7 @@ from app.services.cnpj_dossier import build_cnpj_dossier
 from app.services.codex_provider import CodexUnavailable
 from app.services.conversation import answer_contextual_command
 from app.services.deep_research import deep_research
+from app.services.integration_health import probe_integrations
 from app.services.pncp_monitors import create_monitor, queue_monitor_run
 from app.services.pncp_schedule import next_daily_run
 from app.services.pncp_search import curated_pncp_search
@@ -100,14 +101,16 @@ def sources() -> list[SourceItem]:
 
 
 @router.get("/super-iago/profile", response_model=SuperIagoProfile)
-def get_super_iago_profile() -> SuperIagoProfile:
-    return super_iago_profile()
+async def get_super_iago_profile() -> SuperIagoProfile:
+    integrations = await probe_integrations()
+    return super_iago_profile(integrations)
 
 
 @router.post("/super-iago/route", response_model=SuperIagoRouteDecision)
-def route_super_iago(request: SuperIagoRouteRequest) -> SuperIagoRouteDecision:
+async def route_super_iago(request: SuperIagoRouteRequest) -> SuperIagoRouteDecision:
     try:
-        return route_super_iago_request(request)
+        integrations = await probe_integrations()
+        return route_super_iago_request(request, integrations)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

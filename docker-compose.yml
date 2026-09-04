@@ -12,13 +12,13 @@ x-app-environment: &app-environment
   WEB_ORIGIN: ${SUPERLICITA_PUBLIC_URL:-https://superiago.licitatech.online}
   PORTAL_TRANSPARENCIA_TOKEN: ${PORTAL_TRANSPARENCIA_TOKEN:-}
   SEARXNG_URL: http://host.docker.internal:8888/search
-  DRIAGO_URL: http://host.docker.internal:5001
+  DRIAGO_URL: http://agent-python:5001
   TTS_LOCAL_URL: http://host.docker.internal:8791
-  ESCRIBA_URL: http://host.docker.internal:8090
+  ESCRIBA_URL: http://escriba-api:8090
   ESCRIBA_SERVICE_TOKEN: ${SUPER_IAGO_SERVICE_TOKEN:?SUPER_IAGO_SERVICE_TOKEN obrigatorio}
   WA_GATEWAY_URL: http://host.docker.internal:3020
   INTERNAL_SERVICE_TOKEN: ${WA_HUB_AGENT_SECRET:?WA_HUB_AGENT_SECRET obrigatorio}
-  TWENTY_URL: http://host.docker.internal:3025
+  TWENTY_URL: http://server:3000
   TWENTY_API_KEY: ${TWENTY_API_KEY:?TWENTY_API_KEY obrigatorio}
   TWENTY_WRITE_ENABLED: ${SUPERLICITA_TWENTY_WRITE_ENABLED:-true}
   CODEX_HOME: /var/lib/codex
@@ -98,6 +98,11 @@ services:
       - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_API_PORT:-18110}:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      - default
+      - driago
+      - escriba
+      - twenty
     depends_on:
       db:
         condition: service_healthy
@@ -135,6 +140,11 @@ services:
       - ./output:/app/output
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      - default
+      - driago
+      - escriba
+      - twenty
     depends_on:
       db:
         condition: service_healthy
@@ -186,3 +196,14 @@ volumes:
   redis_data:
   minio_data:
   embedding_cache:
+
+networks:
+  driago:
+    external: true
+    name: driago_default
+  escriba:
+    external: true
+    name: escriba-v2_default
+  twenty:
+    external: true
+    name: twenty_default
