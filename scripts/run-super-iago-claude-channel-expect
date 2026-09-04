@@ -1,7 +1,21 @@
 #!/usr/bin/expect -f
 
-set timeout 90
+set timeout 30
 log_user 1
+
+proc wait_until_ready {} {
+  for {set attempt 0} {$attempt < 45} {incr attempt} {
+    if {![catch {exec /usr/bin/curl -fsS --max-time 1 http://127.0.0.1:13217/health}]} {
+      if {[info exists ::env(NOTIFY_SOCKET)]} {
+        exec /usr/bin/systemd-notify --ready --status="Canal Meta/Claude pronto em loopback"
+      }
+      return
+    }
+    after 1000
+  }
+  puts stderr "Canal Meta/Claude não abriu o health em loopback."
+  exit 125
+}
 
 trap {
   catch {close -i $spawn_id}
@@ -11,17 +25,15 @@ trap {
 
 spawn -noecho /root/Superlicita/scripts/run-super-iago-claude-channel.sh
 expect {
-  -re {I am using this for local development} {
+  -re {meta_whatsapp} {
+    after 500
     send -- "\r"
-    set timeout -1
-    expect eof
-  }
-  -re {Try ".*"} {
+    wait_until_ready
     set timeout -1
     expect eof
   }
   timeout {
-    puts stderr "Claude não abriu o canal Meta dentro do prazo."
+    puts stderr "Claude não apresentou o consentimento do canal meta_whatsapp."
     exit 124
   }
   eof {

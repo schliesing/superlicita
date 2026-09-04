@@ -4,10 +4,13 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-Type=simple
+Type=notify
+NotifyAccess=all
 WorkingDirectory=/root/Superlicita
 Environment=DISABLE_AUTOUPDATER=1
+Environment=WA_GATEWAY_URL=http://172.17.0.1:3020
 ExecStart=/root/Superlicita/scripts/run-super-iago-claude-channel-expect
+TimeoutStartSec=135
 Restart=always
 RestartSec=10
 KillMode=control-group
