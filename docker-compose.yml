@@ -15,7 +15,7 @@ x-app-environment: &app-environment
   DRIAGO_URL: http://host.docker.internal:5001
   TTS_LOCAL_URL: http://host.docker.internal:8791
   ESCRIBA_URL: http://host.docker.internal:8090
-  ESCRIBA_SERVICE_TOKEN: ${ESCRIBA_SERVICE_TOKEN:?ESCRIBA_SERVICE_TOKEN obrigatorio}
+  ESCRIBA_SERVICE_TOKEN: ${SUPER_IAGO_SERVICE_TOKEN:?SUPER_IAGO_SERVICE_TOKEN obrigatorio}
   WA_GATEWAY_URL: http://host.docker.internal:3020
   INTERNAL_SERVICE_TOKEN: ${WA_HUB_AGENT_SECRET:?WA_HUB_AGENT_SECRET obrigatorio}
   TWENTY_URL: http://host.docker.internal:3025

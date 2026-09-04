@@ -38,6 +38,29 @@ def test_rotates_only_target_without_printing_value() -> None:
         path.unlink(missing_ok=True)
 
 
+def test_provisions_dedicated_super_iago_token_once() -> None:
+    path = _vault_file()
+    environment = {
+        **os.environ,
+        "SUPERLICITA_ROTATION_NAME": "SUPER_IAGO_SERVICE_TOKEN",
+        "SUPERLICITA_CREATE_MISSING": "true",
+    }
+    try:
+        result = subprocess.run(
+            [str(SCRIPT), str(path)],
+            env=environment,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0
+        assert result.stdout == ""
+        content = path.read_text(encoding="utf-8")
+        assert content.count("SUPER_IAGO_SERVICE_TOKEN=") == 1
+    finally:
+        path.unlink(missing_ok=True)
+
+
 def test_refuses_symlink() -> None:
     target = _vault_file()
     link = Path("/dev/shm") / f"cofre.{secrets.token_hex(16)}"

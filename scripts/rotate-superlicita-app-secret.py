@@ -11,7 +11,8 @@ import stat
 import sys
 
 
-NAME = "SUPERLICITA_APP_SECRET"
+DEFAULT_NAME = "SUPERLICITA_APP_SECRET"
+ALLOWED_NAMES = {DEFAULT_NAME, "SUPER_IAGO_SERVICE_TOKEN"}
 TMPFS_PATH = re.compile(r"^/dev/shm/cofre\.[A-Za-z0-9._-]+$")
 
 
@@ -39,6 +40,10 @@ def _write_all(fd: int, content: str) -> None:
 def main() -> int:
     if len(sys.argv) != 2:
         raise SystemExit("uso interno: rotate-superlicita-app-secret.py ARQUIVO_TMPFS")
+    name = os.getenv("SUPERLICITA_ROTATION_NAME", DEFAULT_NAME)
+    create_missing = os.getenv("SUPERLICITA_CREATE_MISSING", "false") == "true"
+    if name not in ALLOWED_NAMES:
+        raise SystemExit("nome de segredo recusado")
     path = os.path.abspath(sys.argv[1])
     if not TMPFS_PATH.fullmatch(path):
         raise SystemExit("arquivo recusado: esperado /dev/shm/cofre.*")
@@ -64,14 +69,18 @@ def main() -> int:
             raise SystemExit("arquivo recusado: descritor fora do tmpfs esperado")
 
         content = _read_all(fd)
-        pattern = re.compile(rf"^(?:export\s+)?{NAME}=.*$", re.MULTILINE)
+        pattern = re.compile(rf"^(?:export\s+)?{name}=.*$", re.MULTILINE)
         matches = pattern.findall(content)
-        if len(matches) != 1:
+        replacement = f"{name}={shlex.quote(secrets.token_urlsafe(48))}"
+        if not matches and create_missing:
+            updated = content.rstrip("\n") + f"\n{replacement}\n"
+        elif len(matches) == 1:
+            updated = pattern.sub(replacement, content)
+        else:
             raise SystemExit(
-                f"esperada uma entrada {NAME}; encontradas {len(matches)}"
+                f"esperada uma entrada {name}; encontradas {len(matches)}"
             )
-        replacement = f"{NAME}={shlex.quote(secrets.token_urlsafe(48))}"
-        _write_all(fd, pattern.sub(replacement, content))
+        _write_all(fd, updated)
     finally:
         os.close(fd)
     return 0
