@@ -1,0 +1,19 @@
+{
+  "author": "codex",
+  "client": "mloc",
+  "context_chars": 2732,
+  "context_limit_kb": 32,
+  "context_sha256": {
+    "/root/Superlicita/reports/escriba-pr30-production-plan-2026-09-04.md": "681b9b0fc630011d9391f9c4854831b8b73629bafa7502687d345f210d88cced"
+  },
+  "effort": null,
+  "fallback_attempts": [],
+  "family": "local",
+  "judged_at": "2026-09-04T03:38:47+00:00",
+  "model": "mloc",
+  "prompt_sha256": "21d1fd63342a0d2c5bdb2193a3869923f28f2ddc562a2399daebb67b8b02ce97",
+  "provider": "mloc",
+  "schema_version": 2,
+  "summary": "",
+  "verdict": "PASS"
+}

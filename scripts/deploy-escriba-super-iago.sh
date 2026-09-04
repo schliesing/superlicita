@@ -4,8 +4,8 @@ set -euo pipefail
 COMPOSE_ROOT="/root/escriba-v2"
 SERVICE="escriba-api"
 CONTAINER="escriba-v2-escriba-api-1"
-CANDIDATE_IMAGE="escriba-v2:super-iago-f7a775e"
-EXPECTED_CANDIDATE_ID="sha256:86d0643132bdffd2233816332a652c3fd997b9c46a6ecac0c620a880fd098c4a"
+CANDIDATE_IMAGE="escriba-v2:super-iago-9fc07c2"
+EXPECTED_CANDIDATE_ID="sha256:342884147edc41a08ac656972fd7482bc1c004b02e05e48883fe83c983132f74"
 EXPECTED_CURRENT_ID="sha256:a446bc42aa3bf8459ed2e32e3812b935c7984d7425dff3de173b10fa4c795675"
 CHECKER="/root/Superlicita/scripts/check-escriba-super-iago-canary.py"
 ROLLBACK="/root/Superlicita/scripts/rollback-escriba-super-iago.sh"
@@ -59,5 +59,5 @@ cofre | sed -n 's/^SUPER_IAGO_SERVICE_TOKEN=//p' | \
 
 trap - EXIT
 bordo log --autor codex --projeto escriba-v2 --tipo deploy \
-  "Deploy da ponte Super-Iago aplicado; imagem f7a775e, API saudável em loopback 8090 e conversões reais validadas"
+  "Deploy da ponte Super-Iago aplicado; imagem 9fc07c2, API saudável em loopback 8090 e conversões reais validadas"
 echo "deploy=passed image=$candidate_id health=healthy bind=loopback bridge=passed"
