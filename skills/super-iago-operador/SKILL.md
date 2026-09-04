@@ -10,34 +10,33 @@ no núcleo do Superlicita.
 
 ## Entrada
 
-Exija:
+No ambiente atual, Rafael é o único operador. Autenticação de usuário e
+multi-tenancy ficam fora do fluxo até decisão posterior. Identifique:
 
-- identidade e organização;
 - modo `empresa` ou `orgao_publico`;
 - tarefa;
 - documentos e fatos fornecidos;
 - prazo;
 - nível de autonomia autorizado.
 
-Se o modo não estiver persistido e a resposta alterar estratégia, documento ou ato,
-pergunte antes de executar.
+Persista o último modo usado. Pergunte somente quando a troca de modo alterar
+estratégia, documento ou ato.
 
 ## Fluxo
 
-1. Autorize conta, tenant, perfil e entitlement.
-2. Classifique a capacidade.
-3. Gere `job_id` e chave de idempotência.
-4. Colete fontes com `$super-iago-governo` quando necessário.
-5. Acione o adapter canônico:
+1. Classifique modo, capacidade e risco do ato.
+2. Gere `job_id` e chave de idempotência.
+3. Colete fontes com `$super-iago-governo` quando necessário.
+4. Acione o adapter canônico:
    - busca e monitoramento: Superlicita;
    - documentos e PDF: Escriba;
    - conversa: Super-Iago;
    - transporte WhatsApp: wa-gateway;
    - contatos e histórico comercial: Twenty;
-   - memória de trabalhos: RAG com isolamento por tenant.
-6. Valide evidências e saída.
-7. Grave recibo e histórico.
-8. Entregue pelo canal de origem.
+   - memória de trabalhos: RAG no acervo privado do Rafa.
+5. Valide evidências e saída.
+6. Grave recibo e histórico.
+7. Entregue pelo canal de origem.
 
 Leia [modos-de-trabalho.md](references/modos-de-trabalho.md) para separar as
 responsabilidades. Leia [escriba.md](references/escriba.md) ao executar documento

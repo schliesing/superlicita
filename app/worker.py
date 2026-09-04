@@ -24,6 +24,21 @@ celery_app.conf.beat_schedule = {
 }
 
 
+@celery_app.task(
+    name="whatsapp.process",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_jitter=True,
+    max_retries=3,
+)
+def process_whatsapp_task(payload: dict) -> dict:
+    from app.schemas import WhatsAppInbound
+    from app.services.whatsapp_handler import process_whatsapp_inbound
+
+    inbound = WhatsAppInbound.model_validate(payload)
+    return asyncio.run(process_whatsapp_inbound(inbound))
+
+
 @celery_app.task(name="documents.ingest", autoretry_for=(OSError,), retry_backoff=True, max_retries=3)
 def ingest_document_task(document_id: str) -> None:
     db = SessionLocal()

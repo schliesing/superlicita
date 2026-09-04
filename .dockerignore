@@ -1,0 +1,15 @@
+.git
+.codebase-memory
+.impeccable
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+*.zip
+.env
+.env.local
+docs
+output
+runtime
+tests
+web

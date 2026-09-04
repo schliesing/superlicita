@@ -19,20 +19,19 @@ O Escriba é serviço canônico. Super-Iago não replica renderização ou ferra
 ## Contrato de integração
 
 - autenticação serviço a serviço dedicada;
-- conta e tenant explícitos;
 - `job_id` e chave de idempotência;
 - arquivo enviado por streaming ou URL assinada;
 - hash de entrada e saída;
 - ferramenta e parâmetros registrados;
 - timeout, retry e compensação definidos;
-- saída mantida no armazenamento do tenant;
-- uso e quota registrados na conta correta.
+- saída mantida no armazenamento privado do Superlicita;
+- uso e custo operacional registrados.
 
 Não reutilize cookie do navegador nem JWT pessoal para integração interna.
 
 ## Fluxo documental
 
-1. Super-Iago valida modo, tarefa, conta e autorização.
+1. Super-Iago valida modo, tarefa e limite de autorização.
 2. Superlicita coleta documentos e evidências.
 3. Escriba recebe pedido tipado.
 4. Escriba produz DOCX/PDF e retorna recibo.

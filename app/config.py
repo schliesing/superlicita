@@ -26,9 +26,20 @@ class Settings(BaseSettings):
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     embedding_dimension: int = 384
     max_upload_mb: int = 80
+    max_audio_mb: int = 25
     max_pdf_pages: int = 1500
     web_origin: str
     portal_transparencia_token: str | None = None
+    searxng_url: str = "http://host.docker.internal:8888/search"
+    driago_url: str = "http://host.docker.internal:5001"
+    tts_local_url: str = "http://host.docker.internal:8791"
+    escriba_url: str = "http://host.docker.internal:8090"
+    escriba_service_token: str | None = None
+    wa_gateway_url: str = "http://host.docker.internal:3020"
+    internal_service_token: str | None = None
+    twenty_url: str = "http://host.docker.internal:3025"
+    twenty_api_key: str | None = None
+    twenty_write_enabled: bool = False
     source_registry_path: Path = Path("config/sources.yml")
     output_dir: Path = Path("output")
     allowed_upload_types: set[str] = Field(

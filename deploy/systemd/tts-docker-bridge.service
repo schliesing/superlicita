@@ -1,0 +1,14 @@
+[Unit]
+Description=Proxy privado Docker para o tts-local
+Documentation=file:///root/Superlicita/reports/tts-docker-bridge-change-plan.md
+After=network.target
+
+[Service]
+ExecStart=/lib/systemd/systemd-socket-proxyd --connections-max=8 127.0.0.1:8791
+DynamicUser=true
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_UNIX

@@ -2,10 +2,15 @@
 
 ## Ordem obrigatória
 
-1. Agent Browser.
-2. Agent Reach.
-3. Playwright com Chrome.
-4. Playwright com o executável do CloakBrowser.
+1. Agent Reach para pesquisa e coleta pública.
+2. browser-use para navegação autônoma.
+3. CloakBrowser quando houver incompatibilidade técnica.
+4. browser-harness para perfil previamente autorizado.
+5. Playwright com Chrome para automação roteirizada e teste.
+
+Agent Browser está instalado, mas permanece fora da cadeia de produção durante a
+quarentena obrigatória. Depois da aprovação, pode ser reavaliado como navegador
+primário do Super-Iago.
 
 Desça um nível somente após falha registrada do nível anterior. CloakBrowser é
 fallback para incompatibilidade ou bloqueio técnico, não mecanismo para contornar

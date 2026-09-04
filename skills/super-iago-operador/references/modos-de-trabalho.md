@@ -41,8 +41,9 @@ Nunca transformar recomendação do Super-Iago em decisão administrativa autom�
 - organização, pessoas e relacionamento: Twenty.
 - editais, documentos, artefatos e evidências: Superlicita.
 - arquivos e geração: Escriba.
-- memória semântica: RAG por tenant, modo e processo.
+- memória semântica: RAG privado, separado por modo e processo.
 - conversa e execução: Super-Iago.
 
 Informação de empresa não entra em contexto de órgão público, nem o inverso, sem
-vínculo explícito com o mesmo processo e autorização.
+vínculo explícito com o mesmo processo. Multi-tenancy e autenticação de usuário não
+fazem parte desta fase privada.

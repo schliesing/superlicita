@@ -1,5 +1,29 @@
 name: superlicita
 
+x-app-environment: &app-environment
+  APP_ENV: production
+  APP_SECRET: ${SUPERLICITA_APP_SECRET:?SUPERLICITA_APP_SECRET obrigatorio}
+  DATABASE_URL: postgresql+psycopg://licita:${SUPERLICITA_POSTGRES_PASSWORD:?SUPERLICITA_POSTGRES_PASSWORD obrigatorio}@db:5432/licita
+  REDIS_URL: redis://redis:6379/0
+  S3_ENDPOINT: http://minio:9000
+  S3_ACCESS_KEY: ${SUPERLICITA_S3_ACCESS_KEY:?SUPERLICITA_S3_ACCESS_KEY obrigatorio}
+  S3_SECRET_KEY: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
+  S3_BUCKET: licitacore
+  WEB_ORIGIN: ${SUPERLICITA_PUBLIC_URL:-https://superiago.licitatech.online}
+  PORTAL_TRANSPARENCIA_TOKEN: ${PORTAL_TRANSPARENCIA_TOKEN:-}
+  SEARXNG_URL: http://host.docker.internal:8888/search
+  DRIAGO_URL: http://host.docker.internal:5001
+  TTS_LOCAL_URL: http://host.docker.internal:8791
+  ESCRIBA_URL: http://host.docker.internal:8090
+  ESCRIBA_SERVICE_TOKEN: ${ESCRIBA_SERVICE_TOKEN:?ESCRIBA_SERVICE_TOKEN obrigatorio}
+  WA_GATEWAY_URL: http://host.docker.internal:3020
+  INTERNAL_SERVICE_TOKEN: ${WA_HUB_AGENT_SECRET:?WA_HUB_AGENT_SECRET obrigatorio}
+  TWENTY_URL: http://host.docker.internal:3025
+  TWENTY_API_KEY: ${TWENTY_API_KEY:?TWENTY_API_KEY obrigatorio}
+  TWENTY_WRITE_ENABLED: ${SUPERLICITA_TWENTY_WRITE_ENABLED:-true}
+  CODEX_HOME: /var/lib/codex
+  CODEX_MODEL: gpt-5.6-terra
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -7,7 +31,7 @@ services:
     environment:
       POSTGRES_DB: licita
       POSTGRES_USER: licita
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obrigatorio}
+      POSTGRES_PASSWORD: ${SUPERLICITA_POSTGRES_PASSWORD:?SUPERLICITA_POSTGRES_PASSWORD obrigatorio}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
@@ -34,8 +58,8 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY obrigatorio}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY obrigatorio}
+      MINIO_ROOT_USER: ${SUPERLICITA_S3_ACCESS_KEY:?SUPERLICITA_S3_ACCESS_KEY obrigatorio}
+      MINIO_ROOT_PASSWORD: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
     volumes:
       - minio_data:/data
     ports:
@@ -58,23 +82,22 @@ services:
         mc mb --ignore-existing local/licitacore &&
         mc anonymous set none local/licitacore
     environment:
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY obrigatorio}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY obrigatorio}
+      S3_ACCESS_KEY: ${SUPERLICITA_S3_ACCESS_KEY:?SUPERLICITA_S3_ACCESS_KEY obrigatorio}
+      S3_SECRET_KEY: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
 
   api:
     build: .
     restart: unless-stopped
-    env_file: .env
-    environment:
-      APP_SECRET: ${APP_SECRET:?APP_SECRET obrigatorio}
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obrigatorio}
+    environment: *app-environment
     volumes:
-      - codex_auth:/var/lib/codex
+      - /root/.codex/auth.json:/var/lib/codex/auth.json:ro
       - ./config:/app/config:ro
       - ./runtime:/app/runtime
       - ./output:/app/output
     ports:
       - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_API_PORT:-18110}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy
@@ -87,16 +110,15 @@ services:
     build: .
     restart: unless-stopped
     command: ["celery", "-A", "app.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
-    env_file: .env
-    environment:
-      APP_SECRET: ${APP_SECRET:?APP_SECRET obrigatorio}
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obrigatorio}
+    environment: *app-environment
     volumes:
-      - codex_auth:/var/lib/codex
+      - /root/.codex/auth.json:/var/lib/codex/auth.json:ro
       - embedding_cache:/root/.cache
       - ./config:/app/config:ro
       - ./runtime:/app/runtime
       - ./output:/app/output
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy
@@ -109,10 +131,7 @@ services:
     build: .
     restart: unless-stopped
     command: ["celery", "-A", "app.worker:celery_app", "beat", "--loglevel=INFO"]
-    env_file: .env
-    environment:
-      APP_SECRET: ${APP_SECRET:?APP_SECRET obrigatorio}
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obrigatorio}
+    environment: *app-environment
     volumes:
       - ./config:/app/config:ro
     depends_on:
@@ -126,7 +145,7 @@ services:
     restart: unless-stopped
     environment:
       LICITACORE_API_URL: http://api:8000
-      LICITACORE_INTERNAL_TOKEN: ${APP_SECRET:?APP_SECRET obrigatorio}
+      LICITACORE_INTERNAL_TOKEN: ${SUPERLICITA_APP_SECRET:?SUPERLICITA_APP_SECRET obrigatorio}
     ports:
       - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_WEB_PORT:-13115}:3000"
     depends_on:
@@ -137,4 +156,3 @@ volumes:
   redis_data:
   minio_data:
   embedding_cache:
-  codex_auth:

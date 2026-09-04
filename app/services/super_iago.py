@@ -33,7 +33,7 @@ def capability_catalog() -> list[SuperIagoCapability]:
             name="Pesquisar legislação",
             provider="superlicita-governo",
             actor_modes=["empresa", "orgao_publico"],
-            status="adapter_required",
+            status="ready",
             human_approval_required=False,
             description="Consulta fontes oficiais e preserva vigência, versão e localização.",
             operations=["buscar_norma", "verificar_vigencia", "buscar_jurisprudencia"],
@@ -43,9 +43,9 @@ def capability_catalog() -> list[SuperIagoCapability]:
             name="Produzir documentos",
             provider="escriba",
             actor_modes=["empresa", "orgao_publico"],
-            status="adapter_required",
-            human_approval_required=True,
-            description="Gera minutas pelo motor documental canônico do Escriba.",
+            status="ready",
+            human_approval_required=False,
+            description="Gera minutas revisáveis pelo motor documental canônico do Escriba.",
             operations=["listar_tipos", "analisar_molde", "gerar", "acompanhar", "baixar"],
         ),
         SuperIagoCapability(
@@ -53,7 +53,7 @@ def capability_catalog() -> list[SuperIagoCapability]:
             name="Executar ferramentas PDF e Word",
             provider="escriba",
             actor_modes=["empresa", "orgao_publico"],
-            status="adapter_required",
+            status="ready",
             human_approval_required=False,
             description="Usa o catálogo do Escriba para converter, organizar, extrair e aplicar OCR.",
             operations=[
@@ -67,28 +67,40 @@ def capability_catalog() -> list[SuperIagoCapability]:
             ],
         ),
         SuperIagoCapability(
-            id="crm_e_historico",
-            name="Consultar CRM e histórico",
-            provider="twenty-rag",
+            id="memoria_rag",
+            name="Consultar acervo e histórico",
+            provider="superlicita-rag",
             actor_modes=["empresa", "orgao_publico"],
-            status="adapter_required",
+            status="ready",
             human_approval_required=False,
-            description="Recupera organizações, contatos, processos e trabalhos anteriores por tenant.",
-            operations=["consultar_crm", "registrar_trabalho", "buscar_historico"],
+            description="Indexa e recupera processos, documentos e trabalhos anteriores.",
+            operations=["registrar_trabalho", "buscar_historico"],
+        ),
+        SuperIagoCapability(
+            id="crm_twenty",
+            name="Consultar CRM Twenty",
+            provider="twenty",
+            actor_modes=["empresa", "orgao_publico"],
+            status="ready",
+            human_approval_required=False,
+            description="Sincroniza organizações, contatos e atividades quando o Twenty estiver ligado.",
+            operations=["consultar_crm", "sincronizar_crm"],
         ),
         SuperIagoCapability(
             id="navegar_portais",
             name="Navegar portais governamentais",
             provider="browser-stack",
             actor_modes=["empresa", "orgao_publico"],
-            status="quarantine",
-            human_approval_required=True,
+            status="ready",
+            human_approval_required=False,
             description="Navega portais sem API suficiente com fallbacks controlados.",
             operations=[
-                "agent_browser",
                 "agent_reach",
+                "browser_use",
+                "cloakbrowser",
+                "browser_harness",
                 "playwright",
-                "playwright_cloakbrowser",
+                "agent_browser",
             ],
         ),
     ]
@@ -102,10 +114,11 @@ def super_iago_profile() -> SuperIagoProfile:
         web_channel="Painel Superlicita",
         actor_modes=["empresa", "orgao_publico"],
         browser_order=[
-            "agent-browser",
             "agent-reach",
+            "browser-use",
+            "cloakbrowser",
+            "browser-harness",
             "playwright",
-            "playwright-cloakbrowser",
         ],
         capabilities=capability_catalog(),
     )
@@ -124,6 +137,8 @@ def route_super_iago_request(request: SuperIagoRouteRequest) -> SuperIagoRouteDe
         raise ValueError("Operação desconhecida para a capacidade informada.")
 
     state = capability.status
+    if capability.id == "navegar_portais" and request.operation == "agent_browser":
+        state = "quarantine"
     if state == "ready" and capability.human_approval_required and not request.approval_ref:
         state = "approval_required"
 

@@ -10,10 +10,11 @@ def test_super_iago_is_gate_for_both_actor_modes():
     assert profile.actor_modes == ["empresa", "orgao_publico"]
     assert profile.primary_channel == "WhatsApp via wa-gateway"
     assert profile.browser_order == [
-        "agent-browser",
         "agent-reach",
+        "browser-use",
+        "cloakbrowser",
+        "browser-harness",
         "playwright",
-        "playwright-cloakbrowser",
     ]
 
 
@@ -21,17 +22,22 @@ def test_capabilities_are_truthful_about_integration_state():
     capabilities = {item.id: item for item in super_iago_profile().capabilities}
     assert capabilities["pesquisar_licitacoes"].status == "ready"
     assert capabilities["produzir_documentos"].provider == "escriba"
-    assert capabilities["produzir_documentos"].status == "adapter_required"
+    assert capabilities["produzir_documentos"].status == "ready"
+    assert capabilities["pesquisar_legislacao"].status == "ready"
+    assert capabilities["memoria_rag"].status == "ready"
+    assert capabilities["crm_twenty"].status == "ready"
     assert capabilities["ferramentas_pdf"].operations[:2] == [
         "pdf_para_word",
         "word_para_pdf",
     ]
-    assert capabilities["navegar_portais"].status == "quarantine"
+    assert capabilities["navegar_portais"].status == "ready"
     assert capabilities["navegar_portais"].operations == [
-        "agent_browser",
         "agent_reach",
+        "browser_use",
+        "cloakbrowser",
+        "browser_harness",
         "playwright",
-        "playwright_cloakbrowser",
+        "agent_browser",
     ]
 
 
@@ -49,7 +55,7 @@ def test_whatsapp_request_routes_only_ready_capability():
     assert decision.state == "ready"
 
 
-def test_adapter_and_quarantine_are_not_reported_as_executable():
+def test_ready_document_route_and_quarantined_agent_browser():
     document = route_super_iago_request(
         SuperIagoRouteRequest(
             actor_mode="orgao_publico",
@@ -66,8 +72,8 @@ def test_adapter_and_quarantine_are_not_reported_as_executable():
             operation="agent_browser",
         )
     )
-    assert document.can_execute is False
-    assert document.state == "adapter_required"
+    assert document.can_execute is True
+    assert document.state == "ready"
     assert browser.can_execute is False
     assert browser.state == "quarantine"
 
