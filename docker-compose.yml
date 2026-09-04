@@ -105,6 +105,22 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request;
+          request = urllib.request.Request(
+          "http://127.0.0.1:8000/api/v1/health",
+          headers={"X-Internal-Token": os.environ["APP_SECRET"]});
+          response = urllib.request.urlopen(request, timeout=5);
+          raise SystemExit(0 if response.status == 200 else 1)
+      interval: 10s
+      timeout: 7s
+      retries: 12
+      start_period: 20s
 
   worker:
     build: .
@@ -149,7 +165,21 @@ services:
     ports:
       - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_WEB_PORT:-13115}:3000"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch("http://" + require("os").hostname() + ":3000/")
+          .then((response) => process.exit(response.ok ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 10s
+      timeout: 7s
+      retries: 12
+      start_period: 20s
 
 volumes:
   postgres_data:
