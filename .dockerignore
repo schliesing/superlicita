@@ -10,6 +10,7 @@ __pycache__
 .env.local
 docs
 output
+reports
 runtime
 tests
 web
