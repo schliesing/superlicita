@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "5893e4f2377464467d1aedce14637fb22b2e1a10",
-    "indexed_at": "2026-09-04T04:20:57Z",
+    "commit": "898c4558ada749957191f02da53f9f4b0c8791cf",
+    "indexed_at": "2026-09-04T07:17:13Z",
     "project": "root-Superlicita",
-    "nodes": 1198,
-    "edges": 3972,
-    "original_size": 4784128,
-    "compressed_size": 879359,
+    "nodes": 1392,
+    "edges": 4328,
+    "original_size": 4915200,
+    "compressed_size": 931741,
     "compression_level": 9
 }
