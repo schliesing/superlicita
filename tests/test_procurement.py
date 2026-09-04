@@ -141,6 +141,20 @@ def test_plural_modality_and_schedule_clause_are_cleaned() -> None:
     assert parsed.procurement_kind == "servico"
 
 
+def test_plural_procurement_with_open_proposals_routes_to_pncp() -> None:
+    parsed = parse_procurement_command(
+        NaturalLanguageRequest(
+            message="Busque pregões de software com propostas abertas nos próximos 30 dias úteis"
+        ),
+        today=date(2026, 9, 4),
+    )
+    assert parsed is not None
+    assert parsed.query == "software"
+    assert parsed.modality_codes == [6]
+    assert parsed.status == "recebendo_proposta"
+    assert parsed.next_business_days == 30
+
+
 def test_search_rejects_wrong_modality_and_unrelated_object() -> None:
     class NoisyPNCPClient(FakePNCPClient):
         async def portal_search(self, *args, **kwargs):

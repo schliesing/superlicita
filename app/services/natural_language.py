@@ -37,7 +37,18 @@ def parse_procurement_command(
     today: date | None = None,
 ) -> ProcurementSearchRequest | None:
     text = normalize_command(request.message)
-    procurement_terms = ("licitacao", "pregao", "dispensa", "concorrencia", "pncp", "uasg")
+    procurement_terms = (
+        "licitacao",
+        "licitacoes",
+        "pregao",
+        "pregoes",
+        "dispensa",
+        "dispensas",
+        "concorrencia",
+        "concorrencias",
+        "pncp",
+        "uasg",
+    )
     if not any(term in text for term in procurement_terms):
         return None
 
@@ -66,6 +77,12 @@ def parse_procurement_command(
         ("servico", r"servi[cç]os?\s+de\s+([^,.!?]+)"),
         ("material", r"aquisi[cç][aã]o\s+de\s+([^,.!?]+)"),
         ("material", r"material\s+([^,.!?]+)"),
+        (
+            "qualquer",
+            r"preg(?:[aã]o|[oõ]es)(?:\s+eletr[oô]nic(?:o|os|a|as))?"
+            r"\s+(?:de|para|sobre)\s+([^,.!?]+)",
+        ),
+        ("qualquer", r"licita[cç](?:[aã]o|[oõ]es)\s+(?:de|para|sobre)\s+([^,.!?]+)"),
         ("qualquer", r"sobre\s+([^,.!?]+)"),
     )
     for kind, pattern in patterns:
@@ -75,7 +92,8 @@ def parse_procurement_command(
             procurement_kind = kind
             break
     subject = re.sub(
-        r"\s+(?:com\s+sess[aã]o\s+)?n(?:o|a|os|as)\s+pr[oó]xim(?:o|a|os|as)"
+        r"\s+(?:com\s+(?:(?:sess[aã]o)|(?:propostas?\s+abertas?))\s+)?"
+        r"n(?:o|a|os|as)\s+pr[oó]xim(?:o|a|os|as)"
         r"\s+\d{1,2}\s+dias?\s+[uú]teis.*$",
         "",
         subject,
