@@ -1,46 +1,50 @@
-# Recibo de verificação da fundação Super-Iago
+# Recibo de verificacao do Super-Iago
 
 Data: 2026-09-03
 
-## Código
+## Codigo
 
-- `rtk pytest -q`: 18 testes passaram.
-- `python3 -m ruff check .`: sem erro.
-- `rtk git diff --check`: sem erro de whitespace.
-- busca por defaults inseguros, `TODO` e `FIXME` no escopo alterado: sem ocorrência.
-- busca por U+2014 no escopo alterado: sem ocorrência.
+- Superlicita: `rtk pytest -q`, 52 testes passaram.
+- Superlicita: `rtk ruff check app tests`, zero erros.
+- Escriba: 97 testes passaram na bridge interna e no motor de PDF.
+- wa-gateway: 4 testes Node e 6 smokes passaram.
+- Branches publicadas: Superlicita `feat/super-iago-foundation`, Escriba `feat/super-iago-internal-bridge`.
+- Commits principais: Superlicita `fab531a`; Escriba `d206897`; wa-gateway `4b7500c`.
 
 ## Frontend
 
-- Next.js: `16.3.4`.
-- React e React DOM: `19.2.4`.
-- `npm audit --omit=dev`: zero vulnerabilidades conhecidas.
-- `rtk npm run build`: compilação, TypeScript e cinco rotas concluídos.
-- lockfile criado e Dockerfile alterado para `npm ci`.
+- Next.js 16.3.4.
+- Build de producao, TypeScript e seis rotas passaram.
+- Interface desktop e mobile enviadas ao Orion com aprovacao solicitada.
 
-## Docker
+## Docker e canarios
 
-- `docker compose config --no-env-resolution -q`: configuração válida.
-- portas reservadas e livres na verificação: `127.0.0.1:18110`, `:13115` e `:19001`.
-- nenhum container do Superlicita foi iniciado.
-- segredos e `DATABASE_URL` passaram a ser obrigatórios.
+- Stack canario com API, web, PostgreSQL/pgvector, Redis, MinIO, worker e scheduler ativa somente em loopback.
+- Health da API e web: HTTP 200.
+- Busca real: pregao eletronico de servico de limpeza nos proximos 8 dias uteis retornou apenas modalidade 6, com data, orgao, UASG, valor e link.
+- Busca historica real: UASG 731060, material SINAPI, ano 2025, encontrou o processo PNCP esperado e ofereceu baixar atas.
+- Wizard ETP recusou finalizacao sem informacao obrigatoria e continuou a entrevista.
+- UASG 731060 resolvida no Compras.gov.br com nome, UF, CNPJ e situacao.
 
-## Skills e navegadores
+## Audio local
 
-- `super-iago-governo`: validação da skill passou.
-- `super-iago-operador`: validação da skill passou.
-- links instalados em `/root/.codex/skills` e `/root/.agents/skills`.
-- Agent Browser: `0.36.0`, commit
-  `eb05921bad874cd2a1b4fa5d1149f1ed26576cae`.
-- SHA-256 do binário:
-  `56d15181e51e00213f907fcf39707cfc76bfa804ff20f5a9373661c73f96de5e`.
-- canário Agent Browser: PNCP abriu, snapshot interativo foi produzido e a sessão
-  foi fechada.
-- Playwright: wrapper respondeu.
-- CloakBrowser: wrapper `0.5.10`, Chromium `146.0.7680.177.5`, lançamento passou.
+- `tts-local` preservado em `127.0.0.1:8791`.
+- Proxy systemd privado em `172.17.0.1:8791`, sem wildcard nem IPv6, ativo e habilitado.
+- Acesso pelos enderecos publicos IPv4 e IPv6 recusado.
+- Canario dentro do container: health 200, 10.738 bytes sintetizados e transcricao nao vazia pelo Whisper local.
+- Recibo detalhado: `reports/tts-docker-bridge-canary-pass-2026-09-04.md`.
 
-## Limite da entrega
+## PaddleOCR
 
-Esta fundação não altera produção. Escriba, Twenty, RAG, wa-gateway e Agent Browser
-continuam bloqueados no perfil do Super-Iago até seus adapters e gates específicos
-passarem. O endpoint de rota reporta esse estado e não simula disponibilidade.
+- Repositorio oficial v3.7.0 fixado no commit `b03f46425e8ff4442b268ce449e3eef758146cd4`.
+- Clone isolado em `/root/labs/PaddleOCR-v3.7.0`, 246 MB, limpo.
+- Revisao de quarentena: 2026-09-13.
+- Decisao: PP-OCRv6 Small em worker local separado; PP-StructureV3 somente para layout complexo; PaddleOCR-VL fora deste VPS.
+- Documento: `docs/PADDLEOCR.md`.
+
+## Estado comprovado
+
+- Codigo, testes, builds e canarios locais: aprovados.
+- Repositorio GitHub privado e PR 1: atualizados.
+- Publicacao em dominio permanente e troca do WhatsApp atual: ainda nao executadas. O Dr. Iago existente permanece intacto.
+- Autenticacao de usuario e multitenancy: deliberadamente adiados; os tokens entre servicos continuam obrigatorios.
