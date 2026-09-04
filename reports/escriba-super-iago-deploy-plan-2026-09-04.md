@@ -2,11 +2,13 @@
 
 Data: 2026-09-04
 Coordenador e rollback owner: Codex
-Autoridade: construcao integral do Super-Iago solicitada pelo Rafa
+Autoridade explicita: Rafa determinou nesta conversa: "entao construa tudo para que tudo que eu pedi funcione". O pedido inclui o sistema em container Docker no VPS, absorcao funcional do Escriba e execucao real pelo Super-Iago. Isso autoriza o deploy reversivel deste servico no escopo descrito abaixo.
 
 ## Alvo e limite
 
-- Host: VPS atual.
+- Host: `vmi3203802.contaboserver.net`.
+- IPv4 publico: `5.189.156.236` na interface `eth0`.
+- Tailscale: `100.81.185.107`.
 - Servico: `escriba-v2-escriba-api-1`.
 - Compose: `/root/escriba-v2/docker-compose.yml`, somente servico `escriba-api`.
 - Bind atual e futuro: `127.0.0.1:8090`.
@@ -62,7 +64,7 @@ STOP e rollback automatico se houver imagem divergente, health falho, bind difer
 
 ## Rollback
 
-`scripts/rollback-escriba-super-iago.sh` reponta `latest` para a imagem anterior, recria somente `escriba-api`, confirma imagem, health, bind e HTTP e registra Bordo. O `.env` e os volumes nao sao alterados pelo deploy e permanecem intactos.
+`scripts/rollback-escriba-super-iago.sh` reponta `latest` para a imagem anterior, recria somente `escriba-api`, confirma imagem, health, bind, HTTP e integridade SQLite e registra Bordo. O `.env` e os volumes nao sao alterados pelo deploy e permanecem intactos.
 
 Restaure o backup SQLite somente se houver corrupcao comprovada e depois de interromper escritores. O deploy nao executa schema nem altera dados por desenho.
 

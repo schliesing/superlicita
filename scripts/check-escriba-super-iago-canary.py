@@ -11,7 +11,6 @@ import sys
 import fitz
 import httpx
 from docx import Document
-from PIL import Image, ImageDraw
 
 
 def _pdf(text: str) -> bytes:
@@ -32,14 +31,15 @@ def _docx(text: str) -> bytes:
 
 
 def _scanned_pdf(text: str) -> bytes:
-    image = Image.new("RGB", (1600, 500), "white")
-    ImageDraw.Draw(image).text((100, 180), text, fill="black", stroke_width=1)
-    png = io.BytesIO()
-    image.save(png, format="PNG")
-    source = fitz.open(stream=png.getvalue(), filetype="png")
-    document = fitz.open("pdf", source.convert_to_pdf())
-    payload = document.tobytes()
-    document.close()
+    source = fitz.open()
+    page = source.new_page(width=595, height=842)
+    page.insert_text((72, 160), text, fontsize=28)
+    pixmap = page.get_pixmap(dpi=160, alpha=False)
+    scanned = fitz.open()
+    scanned_page = scanned.new_page(width=page.rect.width, height=page.rect.height)
+    scanned_page.insert_image(scanned_page.rect, pixmap=pixmap)
+    payload = scanned.tobytes()
+    scanned.close()
     source.close()
     return payload
 

@@ -29,6 +29,7 @@ done
 [[ "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$CONTAINER")" == "healthy" ]]
 [[ "$(docker port "$CONTAINER" 8090/tcp)" == "127.0.0.1:8090" ]]
 curl -fsS http://127.0.0.1:8090/health >/dev/null
+[[ "$(sqlite3 "$COMPOSE_ROOT/data/escriba.db" 'PRAGMA integrity_check;')" == "ok" ]]
 bordo log --autor codex --projeto escriba-v2 --tipo fix \
   "Rollback do deploy Super-Iago aplicado; imagem a446bc4 restaurada e API saudável em loopback 8090"
-echo "rollback=passed image=$EXPECTED_ROLLBACK_ID health=healthy bind=loopback"
+echo "rollback=passed image=$EXPECTED_ROLLBACK_ID health=healthy bind=loopback sqlite=ok"
