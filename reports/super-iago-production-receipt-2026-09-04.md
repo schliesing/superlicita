@@ -40,7 +40,7 @@ Resultado: produção ativa no mesmo número oficial Meta do Dr. Iago.
 - A primeira mensagem livre foi recusada de forma assíncrona pela Meta por `Re-engagement message`, pois a janela de 24 horas estava fechada.
 - Foi usado o caminho oficial permitido: template aprovado `saudacao_dr_iago`, enviado ao mesmo número.
 - Retorno Graph API: HTTP 200 com identificador de mensagem.
-- Webhook Meta: status `sent` em 2026-09-04 04:12:09 BRT.
+- Webhook Meta: status `sent` e depois `delivered` em 2026-09-04 04:12:09 BRT.
 - Um template oficial mais completo, `iago_super_apresentacao_v1`, foi cadastrado para futuras apresentações e aguarda a análise normal da Meta.
 
 ## Resguardo
