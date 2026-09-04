@@ -32,5 +32,5 @@ Nao reiniciar em massa, nao revogar token compartilhado e nao alterar credencial
 
 - `SUPERLICITA_APP_SECRET` foi rotacionado no cofre e nos quatro consumidores do canario.
 - Healthchecks, auth 200/401, audio, Whisper, binds loopback e invariancia do banco passaram.
-- O processo Chroma foi identificado como residual, vazio e sem consumidor; seu stop reversivel aguarda PASS independente especifico.
+- O processo Chroma residual recebeu PASS independente e foi encerrado; seu SQLite vazio foi preservado, a porta 8000 fechou e Dr. Iago/Qdrant permaneceram saudaveis.
 - Tokens de provedores externos permanecem separados da rotacao local para evitar indisponibilidade em massa; nenhuma revogacao cega foi feita.
