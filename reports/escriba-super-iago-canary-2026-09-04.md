@@ -22,3 +22,14 @@
 ## Nova promocao
 
 O candidato so pode ser reconstruido depois de CI verde e merge da PR `#28`. O canario completo deve ser repetido antes de qualquer cutover.
+
+## Tentativa 2
+
+- Fonte: `f7a775e48e520d8414cad3f5da5f019e176fa071`, apos merge da PR `#28`.
+- Imagem: `escriba-v2:super-iago-f7a775e`.
+- ID imutavel: `sha256:86d0643132bdffd2233816332a652c3fd997b9c46a6ecac0c620a880fd098c4a`.
+- Tamanho: `273298808` bytes.
+- Resultado: PASS.
+- Health, rejeicao sem token, catalogo autenticado, rotacao de PDF, Word para PDF, PDF para Word e OCR passaram.
+- Container temporario removido e porta `127.0.0.1:18095` fechada.
+- Producao permaneceu na imagem `sha256:a446bc42aa3bf8459ed2e32e3812b935c7984d7425dff3de173b10fa4c795675`, saudável e sem restart.

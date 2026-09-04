@@ -5,6 +5,7 @@ COMPOSE_ROOT="/root/escriba-v2"
 SERVICE="escriba-api"
 CONTAINER="escriba-v2-escriba-api-1"
 CANDIDATE_IMAGE="escriba-v2:super-iago-f7a775e"
+EXPECTED_CANDIDATE_ID="sha256:86d0643132bdffd2233816332a652c3fd997b9c46a6ecac0c620a880fd098c4a"
 EXPECTED_CURRENT_ID="sha256:a446bc42aa3bf8459ed2e32e3812b935c7984d7425dff3de173b10fa4c795675"
 CHECKER="/root/Superlicita/scripts/check-escriba-super-iago-canary.py"
 ROLLBACK="/root/Superlicita/scripts/rollback-escriba-super-iago.sh"
@@ -33,7 +34,7 @@ trap rollback_on_failure EXIT
 [[ "$(docker port "$CONTAINER" 8090/tcp)" == "127.0.0.1:8090" ]]
 [[ "$(sqlite3 "$COMPOSE_ROOT/data/escriba.db" 'PRAGMA integrity_check;')" == "ok" ]]
 candidate_id="$(docker image inspect -f '{{.Id}}' "$CANDIDATE_IMAGE")"
-[[ -n "$candidate_id" && "$candidate_id" != "$EXPECTED_CURRENT_ID" ]]
+[[ "$candidate_id" == "$EXPECTED_CANDIDATE_ID" && "$candidate_id" != "$EXPECTED_CURRENT_ID" ]]
 
 mutating="true"
 docker tag "$CANDIDATE_IMAGE" escriba-v2:latest

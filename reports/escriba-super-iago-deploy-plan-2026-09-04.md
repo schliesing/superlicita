@@ -15,6 +15,7 @@ Autoridade explicita: Rafa determinou nesta conversa: "entao construa tudo para 
 - Dados persistentes: `/root/escriba-v2/data`, `/root/escriba-v2/uploads` e `/root/escriba-v2/logs` permanecem montados sem migracao.
 - Fonte candidata: `schliesing/escriba-v2` `main`, commit `f7a775e48e520d8414cad3f5da5f019e176fa071`.
 - Imagem candidata: `escriba-v2:super-iago-f7a775e`.
+- ID imutavel da imagem candidata apos canario: `sha256:86d0643132bdffd2233816332a652c3fd997b9c46a6ecac0c620a880fd098c4a`.
 - Excluidos: Nginx, DNS, firewall, outros containers, schemas, dados e autenticacao de usuario.
 - Sessoes e locks: lock exclusivo `/run/lock/escriba-super-iago-deploy.lock`; nenhuma outra sessao pode operar o corte.
 
@@ -74,3 +75,4 @@ Restaure o backup SQLite somente se houver corrupcao comprovada e depois de inte
 - PR `#26`: Poppler na imagem de producao, CI `33826860760` verde, merge `bbfa770`.
 - PR `#28`: perfil gravavel e ambiente isolado do LibreOffice, CI `33827727603` verde, merge `f7a775e`.
 - Suite local do Escriba: 126 testes passaram.
+- Canario completo da imagem `f7a775e`: PASS, com cleanup e producao intocada.
