@@ -1,0 +1,30 @@
+{
+  "author": "codex",
+  "client": "minimax-token-plan",
+  "context_chars": 2633,
+  "context_limit_kb": 64,
+  "context_sha256": {
+    "/root/Superlicita/deploy/systemd/tts-docker-bridge.service": "5e81f0344a2b01be9b88ad02ec36f35e7eed8f616db7671321728892dfcfd678",
+    "/root/Superlicita/deploy/systemd/tts-docker-bridge.socket": "542234973c4de764449d40e5379924de4c73f73b576f4ca91ea946d279060356",
+    "/root/Superlicita/reports/tts-docker-bridge-change-plan.md": "41c01054002a9baf3548627f7df581dc9a93e1ba721f4c539264d097c6b60d50"
+  },
+  "effort": null,
+  "fallback_attempts": [
+    {
+      "error": "juiz qwen excedeu timeout de 180s",
+      "provider": "qwen"
+    },
+    {
+      "error": "juiz mloc excedeu timeout de 180s",
+      "provider": "mloc"
+    }
+  ],
+  "family": "minimax",
+  "judged_at": "2026-09-04T00:11:21+00:00",
+  "model": "MiniMax-M3",
+  "prompt_sha256": "1f918db0976c6a085aee0880c9bed0ae9a144ac73f5a817c1b6568d80cea8a4d",
+  "provider": "minimax",
+  "schema_version": 2,
+  "summary": "",
+  "verdict": "PASS"
+}

@@ -10,6 +10,12 @@ sources:
     scope: [pca, editais, contratações, atas, contratos, documentos]
     status: ativo
     priority: 1
+    api_base: https://pncp.gov.br/api/consulta
+    documentation_url: https://pncp.gov.br/pncp-consulta/v3/api-docs
+    browser_url: https://pncp.gov.br/app/editais
+    allowed_domains: [pncp.gov.br, www.gov.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
     notes: API de consulta separada da API de integração/publicação.
 
   - id: compras-dados-abertos
@@ -21,6 +27,12 @@ sources:
     scope: [siasg, compras, fornecedores, catmat, catser, preços]
     status: ativo
     priority: 1
+    api_base: https://dadosabertos.compras.gov.br
+    documentation_url: https://dadosabertos.compras.gov.br/v3/api-docs
+    browser_url: https://www.gov.br/compras
+    allowed_domains: [dadosabertos.compras.gov.br, www.gov.br, www.comprasnet.gov.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
 
   - id: transparencia-api
     name: Portal da Transparência - API de Dados
@@ -31,6 +43,14 @@ sources:
     scope: [contratos, licitações, ceis, cnep, cepim, acordos_leniência, despesas]
     status: ativo_com_credencial
     priority: 1
+    api_base: https://api.portaldatransparencia.gov.br/api-de-dados
+    documentation_url: https://api.portaldatransparencia.gov.br/v3/api-docs
+    browser_url: https://portaldatransparencia.gov.br
+    credential_env: PORTAL_TRANSPARENCIA_TOKEN
+    allowed_domains: [api.portaldatransparencia.gov.br, portaldatransparencia.gov.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
+    notes: O cofre guarda PORTAL_TRANSPARENCIA_KEY. O compose injeta no container como PORTAL_TRANSPARENCIA_TOKEN.
 
   - id: rfb-cnpj-bulk
     name: Receita Federal - Dados Abertos do CNPJ
@@ -97,11 +117,18 @@ sources:
     name: LexML Brasil
     authority: Rede de Informação Legislativa e Jurídica
     domain: https://www.lexml.gov.br
-    access: pesquisa, metadados jurídicos e JSON-LD onde disponível
+    access: webservice SRU em XML e pesquisa web
     auth: sem autenticação
     scope: [legislação, jurisprudência, proposições, doutrina, urn_lexml]
-    status: ativo
+    status: ativo_com_fallback_browser
     priority: 2
+    api_base: https://www.lexml.gov.br/busca/SRU
+    documentation_url: https://www12.senado.leg.br/dados-abertos/legislativo/legislacao/acervo-do-portal-lexml
+    browser_url: https://www.lexml.gov.br
+    allowed_domains: [www.lexml.gov.br, www12.senado.leg.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
+    notes: O SRU oficial respondeu com desafio JavaScript ao IP do VPS em 03/09/2026; usar navegador controlado ate nova validacao direta.
 
   - id: planalto-legislacao
     name: Portal da Legislação - Presidência da República
@@ -152,5 +179,69 @@ sources:
     scope: [cadastro_fornecedor, habilitação, ocorrências]
     status: restrito_sem_api_pública_confirmada
     priority: 3
+    browser_url: https://www3.comprasnet.gov.br/sicaf-web/index.jsf
+    allowed_domains: [www3.comprasnet.gov.br, sso.acesso.gov.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
     notes: Não automatizar por scraping sem autorização e validação jurídica.
 
+  - id: camara-dados-abertos
+    name: Câmara dos Deputados - Dados Abertos
+    authority: Câmara dos Deputados
+    domain: https://dadosabertos.camara.leg.br
+    access: REST/OpenAPI e arquivos
+    auth: sem autenticação para consultas públicas
+    scope: [proposições, tramitações, votações, órgãos, eventos]
+    status: ativo
+    priority: 2
+    api_base: https://dadosabertos.camara.leg.br/api/v2
+    documentation_url: https://dadosabertos.camara.leg.br/swagger/api.html
+    browser_url: https://www.camara.leg.br
+    allowed_domains: [dadosabertos.camara.leg.br, www.camara.leg.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
+
+  - id: senado-legislacao
+    name: Senado Federal - Legislação e Dados Abertos
+    authority: Senado Federal
+    domain: https://www12.senado.leg.br/dados-abertos/legislativo/legislacao
+    access: webservices XML e portal
+    auth: sem autenticação para consultas públicas
+    scope: [normas, proposições, tramitações, urn_lexml]
+    status: ativo
+    priority: 2
+    documentation_url: https://www12.senado.leg.br/dados-abertos/legislativo/legislacao
+    browser_url: https://legis.senado.leg.br
+    allowed_domains: [www12.senado.leg.br, legis.senado.leg.br, www25.senado.leg.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
+
+  - id: transferegov-dados-abertos
+    name: Transferegov.br - Dados Abertos
+    authority: Ministério da Gestão e da Inovação em Serviços Públicos
+    domain: https://api-publica.transferegov.gestao.gov.br
+    access: REST e arquivos CSV
+    auth: sem autenticação para dados abertos
+    scope: [transferências_especiais, emendas, pagamentos, execução, ted]
+    status: ativo
+    priority: 2
+    documentation_url: https://api-publica.transferegov.gestao.gov.br
+    browser_url: https://www.gov.br/transferegov
+    allowed_domains: [api-publica.transferegov.gestao.gov.br, docs.api.transferegov.gestao.gov.br, www.gov.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true
+    notes: O ambiente anterior foi descontinuado em 31/08/2026.
+
+  - id: inlabs-dou
+    name: Imprensa Nacional - INLABS
+    authority: Imprensa Nacional
+    domain: https://inlabs.in.gov.br
+    access: arquivos XML do Diário Oficial da União
+    auth: conta do serviço conforme regras da Imprensa Nacional
+    scope: [dou, atos_normativos, contratos, editais, avisos]
+    status: ativo_com_credencial
+    priority: 2
+    browser_url: https://inlabs.in.gov.br
+    allowed_domains: [inlabs.in.gov.br, www.in.gov.br]
+    actor_modes: [empresa, orgao_publico]
+    read_only: true

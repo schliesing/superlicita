@@ -139,3 +139,43 @@ class PNCPMonitorRun(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
     monitor: Mapped[PNCPMonitor] = relationship(back_populates="runs")
+
+
+class PlanningSession(Base):
+    __tablename__ = "planning_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenants.id"), index=True
+    )
+    document_type: Mapped[str] = mapped_column(String(16), index=True)
+    actor_mode: Mapped[str] = mapped_column(String(32), default="orgao_publico")
+    title: Mapped[str] = mapped_column(String(500))
+    answers_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    is_complete: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow
+    )
+
+
+class ConversationState(Base):
+    __tablename__ = "conversation_states"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "channel", "sender_id", name="uq_conversation_tenant_channel_sender"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenants.id"), index=True
+    )
+    channel: Mapped[str] = mapped_column(String(32), index=True)
+    sender_id: Mapped[str] = mapped_column(String(80), index=True)
+    actor_mode: Mapped[str] = mapped_column(String(32), default="empresa")
+    state_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow
+    )

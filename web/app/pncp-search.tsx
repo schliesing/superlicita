@@ -6,6 +6,7 @@ type Notice = {
   numero_controle_pncp: string;
   objeto: string;
   orgao: string;
+  uasg?: string;
   modalidade?: string;
   uf?: string;
   municipio?: string;
@@ -218,8 +219,7 @@ export default function PncpSearch() {
   return (
     <section className="pncp" id="busca-pncp">
       <div className="pncp-heading">
-        <p className="eyebrow">BUSCA CURADA NO PNCP</p>
-        <h2>Encontre editais por objeto, em lote.</h2>
+        <h1>Busca operacional no PNCP</h1>
         <p>Cada linha é uma busca independente; separe sinônimos por vírgula. O ranking privilegia aderência e oportunidades ainda acionáveis.</p>
       </div>
       <form onSubmit={search}>
@@ -274,16 +274,16 @@ export default function PncpSearch() {
         </div>)}
         {monitorResults && <div className="monitor-results">
           <div className="monitors-title">
-            <h3>Novidades — {monitorResults.name}</h3>
+            <h3>Novidades: {monitorResults.name}</h3>
             <span>{monitorResults.run.finished_at ? formatDate(monitorResults.run.finished_at) : ""}</span>
           </div>
           <div className="results">
             {monitorResults.run.new_results_json.map((notice) => <article className="notice" key={notice.numero_controle_pncp}>
               <div className="notice-top"><span className={`badge ${notice.situacao_temporal}`}>{statusLabel[notice.situacao_temporal]}</span><span className="score">Aderência {notice.score.toFixed(0)}</span></div>
               <h3>{notice.objeto}</h3>
-              <p className="agency">{notice.orgao}{notice.municipio ? ` · ${notice.municipio}/${notice.uf}` : ""}</p>
+              <p className="agency">{notice.orgao}{notice.uasg ? ` · UASG ${notice.uasg}` : ""}{notice.municipio ? ` · ${notice.municipio}/${notice.uf}` : ""}</p>
               <dl><div><dt>Valor estimado</dt><dd>{formatMoney(notice.valor_estimado)}</dd></div><div><dt>Encerramento</dt><dd>{formatDate(notice.data_encerramento)}</dd></div></dl>
-              {notice.link_pncp && <a href={notice.link_pncp} target="_blank" rel="noreferrer">Abrir contratação no PNCP ↗</a>}
+              {notice.link_pncp && <a href={notice.link_pncp} target="_blank" rel="noreferrer">Abrir contratação no PNCP</a>}
             </article>)}
             {!monitorResults.run.new_results_json.length && <p className="empty">Nenhuma contratação nova nesta execução.</p>}
           </div>
@@ -305,7 +305,7 @@ export default function PncpSearch() {
               <span className="score">Aderência {notice.score.toFixed(0)}</span>
             </div>
             <h3>{notice.objeto}</h3>
-            <p className="agency">{notice.orgao}{notice.municipio ? ` · ${notice.municipio}/${notice.uf}` : ""}</p>
+            <p className="agency">{notice.orgao}{notice.uasg ? ` · UASG ${notice.uasg}` : ""}{notice.municipio ? ` · ${notice.municipio}/${notice.uf}` : ""}</p>
             <dl>
               <div><dt>Valor estimado</dt><dd>{formatMoney(notice.valor_estimado)}</dd></div>
               <div><dt>Abertura</dt><dd>{formatDate(notice.data_abertura)}</dd></div>
@@ -313,7 +313,7 @@ export default function PncpSearch() {
               <div><dt>Modalidade</dt><dd>{notice.modalidade ?? "Não informada"}</dd></div>
             </dl>
             <p className="why">{notice.curation_reasons.slice(0, 3).join(" · ")}</p>
-            {notice.link_pncp && <a href={notice.link_pncp} target="_blank" rel="noreferrer">Abrir contratação no PNCP ↗</a>}
+            {notice.link_pncp && <a href={notice.link_pncp} target="_blank" rel="noreferrer">Abrir contratação no PNCP</a>}
           </article>)}
           {!data.results.length && <p className="empty">Nenhum edital aderente foi encontrado neste recorte.</p>}
         </div>

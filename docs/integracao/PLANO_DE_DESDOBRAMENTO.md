@@ -2,7 +2,8 @@
 
 Data da auditoria: 2026-09-03
 
-Status: planejamento. Este documento não autoriza instalação, execução, migração ou publicação.
+Status: fundação em implementação autorizada. Produção permanece sem alteração até
+os gates de segurança, canário e rollback.
 
 ## 1. Decisão recomendada
 
@@ -55,17 +56,20 @@ O projeto foi extraído em `/root/Superlicita` e indexado no grafo de código.
 
    Existe um tenant padrão fixo. Não há resolução de conta, RBAC, isolamento comprovado nem política por organização.
 
-3. Compose incompatível com o VPS atual
+3. Compose exigia correção para o VPS atual
 
-   As portas previstas `8000` e `3000` já são usadas por outros serviços. O Compose não pode ser iniciado como está.
+   As portas originais `8000` e `3000` já são usadas. O Compose agora reserva por
+   padrão `18110`, `13115` e `19001`, todos em loopback e livres na verificação de
+   03/09/2026. Uma nova verificação continua obrigatória antes de iniciar.
 
 4. Infraestrutura duplicada
 
    O pacote cria PostgreSQL, Redis e MinIO próprios, embora o VPS já tenha PostgreSQL com pgvector, Qdrant e outras camadas operacionais. A duplicação aumenta disco, RAM, backup e manutenção.
 
-5. Dependências não reproduzíveis
+5. Reprodutibilidade ainda parcial
 
-   Há imagens com tags mutáveis, inclusive `latest`, e o frontend não tem lockfile. Build e rollback não são determinísticos.
+   O frontend passa a usar lockfile e `npm ci`. As imagens de infraestrutura ainda
+   precisam ser fixadas por digest antes do canário de produção.
 
 6. Upload documental incompleto
 

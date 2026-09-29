@@ -1,3 +1,33 @@
+name: superlicita
+
+x-app-environment: &app-environment
+  APP_ENV: production
+  APP_SECRET: ${SUPERLICITA_APP_SECRET:?SUPERLICITA_APP_SECRET obrigatorio}
+  DATABASE_URL: postgresql+psycopg://licita:${SUPERLICITA_POSTGRES_PASSWORD:?SUPERLICITA_POSTGRES_PASSWORD obrigatorio}@db:5432/licita
+  REDIS_URL: redis://redis:6379/0
+  S3_ENDPOINT: http://minio:9000
+  S3_ACCESS_KEY: ${SUPERLICITA_S3_ACCESS_KEY:?SUPERLICITA_S3_ACCESS_KEY obrigatorio}
+  S3_SECRET_KEY: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
+  S3_BUCKET: licitacore
+  WEB_ORIGIN: ${SUPERLICITA_PUBLIC_URL:-https://superiago.licitatech.online}
+  PORTAL_TRANSPARENCIA_TOKEN: ${PORTAL_TRANSPARENCIA_TOKEN:-${PORTAL_TRANSPARENCIA_KEY:-}}
+  SEARXNG_URL: http://host.docker.internal:8888/search
+  MINIMAX_API_KEY: ${MINIMAX_API_KEY:?MINIMAX_API_KEY obrigatorio}
+  MINIMAX_SEARCH_URL: https://api.minimax.io/v1/coding_plan/search
+  SCRAPECREATORS_API_KEY: ${SCRAPECREATORS_API_KEY:-}
+  SCRAPECREATORS_URL: https://api.scrapecreators.com/v1
+  DRIAGO_URL: http://agent-python:5001
+  TTS_LOCAL_URL: http://host.docker.internal:8791
+  ESCRIBA_URL: http://escriba-api:8090
+  ESCRIBA_SERVICE_TOKEN: ${SUPER_IAGO_SERVICE_TOKEN:?SUPER_IAGO_SERVICE_TOKEN obrigatorio}
+  WA_GATEWAY_URL: http://host.docker.internal:3020
+  INTERNAL_SERVICE_TOKEN: ${WA_HUB_AGENT_SECRET:?WA_HUB_AGENT_SECRET obrigatorio}
+  TWENTY_URL: http://server:3000
+  TWENTY_API_KEY: ${TWENTY_API_KEY:?TWENTY_API_KEY obrigatorio}
+  TWENTY_WRITE_ENABLED: ${SUPERLICITA_TWENTY_WRITE_ENABLED:-true}
+  CODEX_HOME: /var/lib/codex
+  CODEX_MODEL: gpt-5.6-terra
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -5,7 +35,7 @@ services:
     environment:
       POSTGRES_DB: licita
       POSTGRES_USER: licita
-      POSTGRES_PASSWORD: licita
+      POSTGRES_PASSWORD: ${SUPERLICITA_POSTGRES_PASSWORD:?SUPERLICITA_POSTGRES_PASSWORD obrigatorio}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
@@ -32,12 +62,12 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-licita}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-change-this-minio-secret}
+      MINIO_ROOT_USER: ${SUPERLICITA_S3_ACCESS_KEY:?SUPERLICITA_S3_ACCESS_KEY obrigatorio}
+      MINIO_ROOT_PASSWORD: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
     volumes:
       - minio_data:/data
     ports:
-      - "127.0.0.1:9001:9001"
+      - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_MINIO_PORT:-19001}:9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 5s
@@ -56,20 +86,27 @@ services:
         mc mb --ignore-existing local/licitacore &&
         mc anonymous set none local/licitacore
     environment:
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-licita}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-change-this-minio-secret}
+      S3_ACCESS_KEY: ${SUPERLICITA_S3_ACCESS_KEY:?SUPERLICITA_S3_ACCESS_KEY obrigatorio}
+      S3_SECRET_KEY: ${SUPERLICITA_S3_SECRET_KEY:?SUPERLICITA_S3_SECRET_KEY obrigatorio}
 
   api:
     build: .
     restart: unless-stopped
-    env_file: .env
+    environment: *app-environment
     volumes:
-      - codex_auth:/var/lib/codex
+      - /root/.codex/auth.json:/var/lib/codex/auth.json:ro
       - ./config:/app/config:ro
       - ./runtime:/app/runtime
       - ./output:/app/output
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_API_PORT:-18110}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - default
+      - driago
+      - escriba
+      - twenty
     depends_on:
       db:
         condition: service_healthy
@@ -77,18 +114,41 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request;
+          request = urllib.request.Request(
+          "http://127.0.0.1:8000/api/v1/health",
+          headers={"X-Internal-Token": os.environ["APP_SECRET"]});
+          response = urllib.request.urlopen(request, timeout=5);
+          raise SystemExit(0 if response.status == 200 else 1)
+      interval: 10s
+      timeout: 7s
+      retries: 12
+      start_period: 20s
 
   worker:
     build: .
     restart: unless-stopped
     command: ["celery", "-A", "app.worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
-    env_file: .env
+    environment: *app-environment
     volumes:
-      - codex_auth:/var/lib/codex
+      - /root/.codex/auth.json:/var/lib/codex/auth.json:ro
       - embedding_cache:/root/.cache
       - ./config:/app/config:ro
       - ./runtime:/app/runtime
       - ./output:/app/output
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - default
+      - driago
+      - escriba
+      - twenty
     depends_on:
       db:
         condition: service_healthy
@@ -101,7 +161,7 @@ services:
     build: .
     restart: unless-stopped
     command: ["celery", "-A", "app.worker:celery_app", "beat", "--loglevel=INFO"]
-    env_file: .env
+    environment: *app-environment
     volumes:
       - ./config:/app/config:ro
     depends_on:
@@ -114,17 +174,40 @@ services:
     build: ./web
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
       LICITACORE_API_URL: http://api:8000
-      LICITACORE_INTERNAL_TOKEN: ${APP_SECRET}
+      LICITACORE_INTERNAL_TOKEN: ${SUPERLICITA_APP_SECRET:?SUPERLICITA_APP_SECRET obrigatorio}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${SUPERLICITA_BIND:-127.0.0.1}:${SUPERLICITA_WEB_PORT:-13115}:3000"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch("http://" + require("os").hostname() + ":3000/")
+          .then((response) => process.exit(response.ok ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 10s
+      timeout: 7s
+      retries: 12
+      start_period: 20s
 
 volumes:
   postgres_data:
   redis_data:
   minio_data:
   embedding_cache:
-  codex_auth:
+
+networks:
+  driago:
+    external: true
+    name: driago_default
+  escriba:
+    external: true
+    name: escriba-v2_default
+  twenty:
+    external: true
+    name: twenty_default

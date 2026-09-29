@@ -1,0 +1,21 @@
+{
+  "reviewer": "tts_bridge_reviewer",
+  "reviewed_at": "2026-09-04T00:24:00-03:00",
+  "verdict": "PASS",
+  "decision": "ListenStream exato em 172.17.0.1:8791 sem BindToDevice, para aceitar redes Compose br-* sem criar wildcard ou IPv6",
+  "checks": {
+    "systemd_analyze_verify": "PASS sem warnings",
+    "bash_n": "PASS",
+    "prechange_state": "units ausentes, socket inativo, somente 127.0.0.1:8791, health 200",
+    "backup": "PASS"
+  },
+  "sha256": {
+    "plan": "8fdfa50f0a7e6d5e10acb736925257f262c1e8ac3befdc87e390a1faac9827a6",
+    "socket": "010d7567825d2e50a1ec27018a103f7d7a9c75ba37943b167c22e9d8e4da5100",
+    "service": "fa64c53a732c8884b27b07bb3a82795fa454a11e03d0eb33525b6b87fc217239",
+    "canary": "8cfef2628f3f866baa0e6fabc06718ac9afbc7c06aeaef71f70bd95abb61233d",
+    "rollback": "1421459245841fe42d6828eaae051942da3544868c7de78dc0d1379ed03c619b",
+    "manifest": "2703ec0a426792c91c36c0134490e2d63eae7e87231daa56acafc1899796be5b"
+  },
+  "required_changes": []
+}

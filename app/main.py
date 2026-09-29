@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
 from app.api.router import router
+from app.api.whatsapp import router as whatsapp_router
 from app.config import get_settings
 from app.db import Base, SessionLocal, engine
 from app.models import Tenant
@@ -32,3 +33,4 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
+app.include_router(whatsapp_router)

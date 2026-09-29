@@ -1,0 +1,16 @@
+{
+  "reviewer": "tts_bridge_reviewer",
+  "reviewed_at": "2026-09-04T00:18:00-03:00",
+  "verdict": "PASS",
+  "reasons": [
+    "systemd-analyze verify passou sem warnings nos dois units",
+    "Documentation usa file:// valido",
+    "Bind restrito a 172.17.0.1:8791 e BindToDevice=docker0; sem wildcard ou IPv6",
+    "Backup pre-mudanca existe, tem manifesto, hashes coincidentes e teste isolado de restore",
+    "Scripts de canario e rollback passam bash -n; rollback para socket e service, protege contra drift e valida health local",
+    "Plano delimita host, autoridade, escopo, banco, segredos, PM2, firewall e DNS",
+    "Canario tem limite de 240 s, usa docker exec -i, executa dentro do container e cobre health, sintese e transcricao",
+    "A primeira ativacao foi revertida apos canario invalido; o estado anterior foi comprovado antes desta nova aprovacao"
+  ],
+  "required_changes": []
+}

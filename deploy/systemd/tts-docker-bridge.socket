@@ -1,0 +1,11 @@
+[Unit]
+Description=Socket privado Docker para o tts-local
+Documentation=file:///root/Superlicita/reports/tts-docker-bridge-change-plan.md
+
+[Socket]
+ListenStream=172.17.0.1:8791
+NoDelay=true
+Accept=no
+
+[Install]
+WantedBy=sockets.target

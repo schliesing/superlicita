@@ -1,0 +1,6 @@
+interface:
+  display_name: "Super-Iago Governo"
+  short_description: "Pesquisa e navega fontes oficiais brasileiras"
+  default_prompt: "Use $super-iago-governo para pesquisar uma fonte oficial brasileira com evidência rastreável."
+policy:
+  allow_implicit_invocation: true

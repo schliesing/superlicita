@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "meta_whatsapp": {
+      "command": "node",
+      "args": ["./claude-channel-meta/server.js"]
+    }
+  }
+}
